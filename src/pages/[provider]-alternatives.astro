@@ -24,15 +24,24 @@ interface Props {
 
 const { provider, alternatives } = Astro.props;
 
-const title = `Top 10 ${provider.name} Alternatives (2026)`;
-const description = `Looking for ${provider.name} alternatives? Compare the best SMS API providers as replacements for ${provider.name}, with pricing, features, and pros/cons.`;
-
-// Sort alternatives: those with verdict_vs_twilio first (if provider is twilio), then by price
+// Sort alternatives by price first (so description can reference sorted data)
 const sortedAlternatives = [...alternatives].sort((x, y) => {
   const priceA = x.pricing.sms_outbound_us ?? 999;
   const priceB = y.pricing.sms_outbound_us ?? 999;
   return priceA - priceB;
 });
+
+const title = `Top 10 ${provider.name} Alternatives (2026)`;
+
+// Description with specific competitor names and lowest price anchor
+const description = (() => {
+  const top3 = sortedAlternatives.slice(0, 3).map(a => a.name).join(', ');
+  const cheapest = sortedAlternatives.find(a => a.pricing.sms_outbound_us !== null);
+  if (cheapest?.pricing.sms_outbound_us) {
+    return `Best ${provider.name} alternatives 2026: ${top3} & more. Cheapest from $${cheapest.pricing.sms_outbound_us.toFixed(4)}/SMS. Compare pricing, features & migration guide.`;
+  }
+  return `Top ${provider.name} alternatives 2026: ${top3} & more. Side-by-side pricing, features, compliance & migration tips.`;
+})();
 
 const formatPrice = (price: number | null) => price !== null ? `$${price.toFixed(4)}` : 'N/A';
 
@@ -173,6 +182,79 @@ const jsonLd = [faqSchema, breadcrumbSchema];
         </div>
       ))}
     </div>
+
+    <!-- Quick Price Comparison Table -->
+    <section class="mt-12">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">Price Comparison: {provider.name} vs Alternatives</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border border-border rounded-xl overflow-hidden">
+          <thead>
+            <tr class="bg-surface">
+              <th class="text-left p-4 font-semibold text-gray-700">Provider</th>
+              <th class="text-left p-4 font-semibold text-gray-700">Outbound SMS</th>
+              <th class="text-left p-4 font-semibold text-gray-700">Inbound SMS</th>
+              <th class="text-left p-4 font-semibold text-gray-700">Local Number</th>
+              <th class="text-left p-4 font-semibold text-gray-700">SLA</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr class="bg-primary/5">
+              <td class="p-4 font-semibold text-primary">{provider.name} (current)</td>
+              <td class="p-4 font-mono">{formatPrice(provider.pricing.sms_outbound_us)}</td>
+              <td class="p-4 font-mono">{formatPrice(provider.pricing.sms_inbound_us)}</td>
+              <td class="p-4 font-mono">{provider.pricing.phone_number_local !== null ? `$${provider.pricing.phone_number_local.toFixed(2)}/mo` : 'N/A'}</td>
+              <td class="p-4">{provider.performance.sla}</td>
+            </tr>
+            {sortedAlternatives.slice(0, 6).map((alt, i) => (
+              <tr class={i % 2 === 0 ? '' : 'bg-surface/50'}>
+                <td class="p-4 font-medium text-gray-900">
+                  <a href={`/reviews/${alt.slug}`} class="hover:text-primary transition-colors">{alt.name}</a>
+                </td>
+                <td class="p-4 font-mono">{formatPrice(alt.pricing.sms_outbound_us)}</td>
+                <td class="p-4 font-mono">{formatPrice(alt.pricing.sms_inbound_us)}</td>
+                <td class="p-4 font-mono">{alt.pricing.phone_number_local !== null ? `$${alt.pricing.phone_number_local.toFixed(2)}/mo` : 'N/A'}</td>
+                <td class="p-4">{alt.performance.sla}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Migration Tips -->
+    <section class="mt-12">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">How to Switch Away from {provider.name}</h2>
+      <div class="bg-surface rounded-xl border border-border p-6 space-y-4">
+        <div class="flex gap-4">
+          <span class="flex-shrink-0 w-7 h-7 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">1</span>
+          <div>
+            <p class="font-semibold text-gray-900">Audit your current usage</p>
+            <p class="text-sm text-gray-600 mt-0.5">Export the last 3 months of message volume, inbound/outbound split, and phone numbers from your {provider.name} dashboard.</p>
+          </div>
+        </div>
+        <div class="flex gap-4">
+          <span class="flex-shrink-0 w-7 h-7 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">2</span>
+          <div>
+            <p class="font-semibold text-gray-900">Run a cost simulation</p>
+            <p class="text-sm text-gray-600 mt-0.5">Use our <a href="/tools/pricing-calculator" class="text-primary hover:underline">pricing calculator</a> to estimate your monthly bill under each alternative's rates.</p>
+          </div>
+        </div>
+        <div class="flex gap-4">
+          <span class="flex-shrink-0 w-7 h-7 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">3</span>
+          <div>
+            <p class="font-semibold text-gray-900">Test in staging first</p>
+            <p class="text-sm text-gray-600 mt-0.5">Most alternatives offer $5–$15 free credits. Update your SDK, point it at the new provider, and test delivery rates before committing.</p>
+          </div>
+        </div>
+        <div class="flex gap-4">
+          <span class="flex-shrink-0 w-7 h-7 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">4</span>
+          <div>
+            <p class="font-semibold text-gray-900">Port your numbers</p>
+            <p class="text-sm text-gray-600 mt-0.5">Number porting takes 2–5 business days. Keep {provider.name} active and route traffic to both providers during the transition.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- FAQ -->
     <section class="mt-16">

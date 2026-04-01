@@ -19,8 +19,21 @@ interface Props {
 const { provider } = Astro.props;
 const p = provider;
 
-const title = `${p.name} Review (2026): Pricing, Features & Pros/Cons`;
-const description = `In-depth ${p.name} review covering SMS API pricing, features, compliance, pros and cons, and who it's best for. Updated for 2026.`;
+// Title leads with price for high-intent pricing searches (e.g. "vonage pricing")
+const priceSnippet = p.pricing.sms_outbound_us !== null
+  ? ` — $${p.pricing.sms_outbound_us.toFixed(4)}/SMS`
+  : '';
+const title = `${p.name} Pricing & Review (2026)${priceSnippet}: Is It Worth It?`;
+
+// Description plants real numbers for SERP click-through
+const description = (() => {
+  if (p.pricing.sms_outbound_us !== null) {
+    const otPart = p.pricing.verify_per_auth !== null ? ` · $${p.pricing.verify_per_auth.toFixed(3)}/OTP` : '';
+    const numPart = p.pricing.phone_number_local !== null ? ` · $${p.pricing.phone_number_local.toFixed(2)}/mo numbers` : '';
+    return `${p.name} SMS API pricing: $${p.pricing.sms_outbound_us.toFixed(4)}/msg outbound${numPart}${otPart}. Full 2026 review: pros, cons, compliance & cheaper alternatives.`;
+  }
+  return `In-depth ${p.name} review 2026: features, compliance, pros, cons & who it's best for. Compare with top SMS API alternatives.`;
+})();
 
 const formatPrice = (price: number | null) => price !== null ? `$${price.toFixed(4)}` : 'N/A';
 const formatPriceDollars = (price: number | null) => price !== null ? `$${price.toFixed(2)}` : 'N/A';
@@ -248,6 +261,58 @@ const jsonLd = [reviewSchema, breadcrumbSchema];
       <h2 class="text-2xl font-bold text-gray-900 mb-4">Best For</h2>
       <div class="bg-primary/5 border border-primary/20 rounded-xl p-6">
         <p class="text-gray-700">{p.best_for}</p>
+      </div>
+    </section>
+
+    <!-- Cost at Scale Example -->
+    {p.pricing.sms_outbound_us !== null && (
+      <section class="mb-10">
+        <h2 class="text-2xl font-bold text-gray-900 mb-4">{p.name} Pricing: What Will You Actually Pay?</h2>
+        <p class="text-gray-600 mb-4 text-sm">Estimated monthly outbound SMS cost at different volumes (US rates, before volume discounts).</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border border-border rounded-xl overflow-hidden">
+            <thead>
+              <tr class="bg-surface">
+                <th class="text-left p-4 font-semibold text-gray-700">Monthly Volume</th>
+                <th class="text-left p-4 font-semibold text-gray-700">Estimated Cost</th>
+                <th class="text-left p-4 font-semibold text-gray-500">Annual Cost</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              {[10_000, 50_000, 100_000, 500_000, 1_000_000].map((vol, i) => {
+                const monthly = vol * p.pricing.sms_outbound_us!;
+                return (
+                  <tr class={i % 2 === 1 ? 'bg-surface/50' : ''}>
+                    <td class="p-4 text-gray-600">{vol.toLocaleString()} messages</td>
+                    <td class="p-4 font-mono font-semibold">${monthly.toFixed(0)}/mo</td>
+                    <td class="p-4 font-mono text-gray-500">${(monthly * 12).toFixed(0)}/yr</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {p.pricing.volume_discount && p.pricing.volume_discount !== 'none' && (
+          <p class="text-sm text-gray-500 mt-3">Volume discount available: {p.pricing.volume_discount}.</p>
+        )}
+      </section>
+    )}
+
+    <!-- Not a Good Fit -->
+    <section class="mb-10">
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">Who Should NOT Use {p.name}?</h2>
+      <div class="bg-red-50 border border-red-200 rounded-xl p-6">
+        <ul class="space-y-3">
+          {p.cons.map(con => (
+            <li class="flex items-start gap-2 text-sm text-gray-700">
+              <span class="text-red-500 mt-0.5 flex-shrink-0 font-bold">✗</span>
+              {con}
+            </li>
+          ))}
+        </ul>
+        <p class="mt-4 text-sm text-gray-600">
+          If the above are dealbreakers for your use case, see the <a href={`/${p.slug}-alternatives`} class="text-primary hover:underline font-medium">{p.name} alternatives</a> page.
+        </p>
       </div>
     </section>
 

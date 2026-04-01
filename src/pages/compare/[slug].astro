@@ -28,7 +28,19 @@ const a = providerA;
 const b = providerB;
 
 const title = `${a.name} vs ${b.name} (2026): Pricing, Features & API Compared`;
-const description = `Detailed comparison of ${a.name} and ${b.name}. Compare SMS pricing, features, compliance, and developer experience to find the best SMS API for your needs.`;
+
+// Build a data-driven, click-worthy description with actual price numbers
+const description = (() => {
+  const ap = a.pricing.sms_outbound_us;
+  const bp = b.pricing.sms_outbound_us;
+  if (ap !== null && bp !== null) {
+    const cheaper = ap < bp ? a : b;
+    const pricier = ap < bp ? b : a;
+    const savings = Math.round((1 - cheaper.pricing.sms_outbound_us! / pricier.pricing.sms_outbound_us!) * 100);
+    return `${cheaper.name} is ${savings}% cheaper ($${cheaper.pricing.sms_outbound_us!.toFixed(4)} vs $${pricier.pricing.sms_outbound_us!.toFixed(4)}/SMS). ${a.name} vs ${b.name} 2026: pricing, features & API compared. Side-by-side verdict.`;
+  }
+  return `Compare ${a.name} vs ${b.name} (2026): pricing, features, compliance & API. Side-by-side verdict to find the best SMS API for your use case.`;
+})();
 
 // Determine pricing winner
 const pricingWinner = (() => {
@@ -404,6 +416,80 @@ client.messages.create({
           <h3 class="text-lg font-bold text-secondary mb-3">Choose {b.name} if...</h3>
           <p class="text-gray-700">{b.best_for}</p>
         </div>
+      </div>
+    </section>
+
+    <!-- Cost at Scale -->
+    {a.pricing.sms_outbound_us !== null && b.pricing.sms_outbound_us !== null && (
+      <section class="mb-12">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">Real Cost at Scale</h2>
+        <p class="text-gray-600 mb-4 text-sm">Estimated monthly spend on outbound SMS only (US rates). Does not include phone number fees or inbound messages.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border border-border rounded-xl overflow-hidden">
+            <thead>
+              <tr class="bg-surface">
+                <th class="text-left p-4 font-semibold text-gray-700">Monthly Volume</th>
+                <th class="text-left p-4 font-semibold text-primary">{a.name}</th>
+                <th class="text-left p-4 font-semibold text-secondary">{b.name}</th>
+                <th class="text-left p-4 font-semibold text-gray-500">You Save</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              {[10_000, 50_000, 100_000, 500_000, 1_000_000].map((vol, i) => {
+                const costA = vol * a.pricing.sms_outbound_us!;
+                const costB = vol * b.pricing.sms_outbound_us!;
+                const cheaper = costA < costB ? a : b;
+                const saving = Math.abs(costA - costB);
+                return (
+                  <tr class={i % 2 === 1 ? 'bg-surface/50' : ''}>
+                    <td class="p-4 text-gray-600">{vol.toLocaleString()} msgs</td>
+                    <td class="p-4 font-mono">${costA.toFixed(0)}</td>
+                    <td class="p-4 font-mono">${costB.toFixed(0)}</td>
+                    <td class="p-4 text-accent font-medium">${saving.toFixed(0)} with {cheaper.name}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    <!-- Migration Guide -->
+    <section class="mb-12">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">How to Migrate Between {a.name} and {b.name}</h2>
+      <div class="bg-surface rounded-xl border border-border p-6">
+        <p class="text-gray-700 mb-4">Switching SMS API providers is generally straightforward and can be completed in a few days to two weeks depending on your integration complexity.</p>
+        <ol class="space-y-4">
+          <li class="flex gap-4">
+            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">1</span>
+            <div>
+              <p class="font-semibold text-gray-900">Sign up and get API credentials</p>
+              <p class="text-sm text-gray-600 mt-0.5">Create an account on the new provider and generate your API key or Auth Token. Both {a.name} and {b.name} offer free trial credits.</p>
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">2</span>
+            <div>
+              <p class="font-semibold text-gray-900">Update your API integration</p>
+              <p class="text-sm text-gray-600 mt-0.5">Both providers offer SDKs in {a.features.sdk_languages.slice(0, 3).join(', ')} and more. The REST API structure is similar — typically a one-day code update.</p>
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">3</span>
+            <div>
+              <p class="font-semibold text-gray-900">Port your phone numbers</p>
+              <p class="text-sm text-gray-600 mt-0.5">Number porting typically takes 2–5 business days. Run both providers in parallel during the transition to ensure zero downtime.</p>
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">4</span>
+            <div>
+              <p class="font-semibold text-gray-900">Update webhooks and test</p>
+              <p class="text-sm text-gray-600 mt-0.5">Reconfigure delivery receipt and inbound message webhooks. Run a full send/receive test before cutting over production traffic.</p>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 
