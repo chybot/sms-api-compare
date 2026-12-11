@@ -607,5 +607,42 @@ client.messages.create({
         </div>
       </section>
     )}
+
+    <!-- Contextual Topic Cluster Links (Alternatives, Guides, Country Rates & Tools) -->
+    <section class="bg-surface rounded-2xl border border-border p-6 mb-12">
+      <h2 class="text-lg font-bold text-gray-900 mb-4">Next Steps &amp; Related Resources</h2>
+      <div class="flex flex-wrap gap-2.5 text-xs font-medium">
+        {['twilio', 'plivo', 'vonage', 'telnyx', 'bandwidth', 'sinch'].includes(a.slug) && (
+          <a href={`/${a.slug}-alternatives/`} class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">
+            Top {a.name} Alternatives &rarr;
+          </a>
+        )}
+        {['twilio', 'plivo', 'vonage', 'telnyx', 'bandwidth', 'sinch'].includes(b.slug) && (
+          <a href={`/${b.slug}-alternatives/`} class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">
+            Top {b.name} Alternatives &rarr;
+          </a>
+        )}
+        <a href="/guides/cheapest-sms-api/" class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">
+          Cheapest SMS APIs (2026) &rarr;
+        </a>
+        {(a.features.verify_otp || b.features.verify_otp) && (
+          <a href="/guides/sms-otp-api/" class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">
+            SMS OTP &amp; Verify APIs &rarr;
+          </a>
+        )}
+        <a href="/guides/bulk-sms-api/" class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">
+          Bulk SMS API Guide &rarr;
+        </a>
+        <a href="/guides/free-sms-api-for-developers/" class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">
+          Free Dev SMS Tiers &rarr;
+        </a>
+        <a href="/pricing/" class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">
+          SMS Rates by Country &rarr;
+        </a>
+        <a href="/tools/sms-segment-calculator/" class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">
+          SMS Segment Calculator &rarr;
+        </a>
+      </div>
+    </section>
   </div>
 </BaseLayout>

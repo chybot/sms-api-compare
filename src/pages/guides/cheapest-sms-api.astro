@@ -1,0 +1,161 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProviderLogo from '../../components/ProviderLogo.astro';
+import { getAllProviders } from '../../data/providers';
+
+const providers = getAllProviders()
+  .filter(p => p.pricing.sms_outbound_us !== null)
+  .sort((a, b) => a.pricing.sms_outbound_us! - b.pricing.sms_outbound_us!);
+
+const twilioRate = providers.find(p => p.slug === 'twilio')?.pricing.sms_outbound_us ?? 0.0079;
+
+const title = 'Cheapest SMS API Providers (2026): Ranked from $0.0040/SMS';
+const description = 'Compare the cheapest SMS APIs in 2026: Telnyx ($0.0040), Bandwidth ($0.0040), Plivo ($0.0050), AWS SNS ($0.00645) vs Twilio ($0.0079). Real cost at 10k, 100k & 1M SMS.';
+
+const siteURL = 'https://smsapicompare.com';
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteURL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${siteURL}/guides/` },
+      { '@type': 'ListItem', position: 3, name: 'Cheapest SMS API' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What is the cheapest SMS API compared to Twilio in 2026?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Telnyx ($0.0040/SMS) and Bandwidth ($0.0040/SMS) are the cheapest US SMS APIs at 49% less than Twilio ($0.0079/SMS). Plivo ($0.0050/SMS) is 37% cheaper than Twilio and offers the closest drop-in developer experience.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Why are some SMS APIs half the price of Twilio?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Providers like Bandwidth and Telnyx operate their own Tier-1 carrier networks rather than paying third-party wholesale aggregators, allowing them to pass 35%–50% lower per-message margins directly to developers.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} jsonLd={schemas}>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav aria-label="Breadcrumb" class="mb-6">
+      <ol class="flex items-center gap-2 text-sm text-gray-500">
+        <li><a href="/" class="hover:text-primary transition-colors">Home</a></li>
+        <li class="before:content-['/'] before:mx-2 before:text-gray-300">
+          <a href="/guides/" class="hover:text-primary transition-colors">Guides</a>
+        </li>
+        <li class="before:content-['/'] before:mx-2 before:text-gray-300">
+          <span class="text-gray-900 font-medium">Cheapest SMS API</span>
+        </li>
+      </ol>
+    </nav>
+
+    <header class="mb-10">
+      <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-50 text-accent font-mono text-xs font-semibold mb-3">
+        COST BENCHMARK &middot; UPDATED 2026
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900">
+        Cheapest SMS API Providers (2026): Ranked by Real Cost
+      </h1>
+      <p class="mt-4 text-base sm:text-lg text-gray-600 max-w-3xl leading-relaxed">
+        If your SMS bill is crossing $500–$5,000/month, switching from a premium aggregator like Twilio ($0.0079/SMS) to a carrier-direct API like Telnyx or Bandwidth ($0.0040/SMS) cuts base messaging spend by up to <strong>49%</strong> without sacrificing deliverability.
+      </p>
+    </header>
+
+    <section class="mb-12">
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">US Outbound SMS API Price Leaderboard</h2>
+      <div class="overflow-x-auto rounded-xl border border-border bg-white">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-surface border-b border-border text-xs font-mono uppercase text-gray-500">
+              <th class="text-left p-4 font-semibold">Provider</th>
+              <th class="text-right p-4 font-semibold">Rate / SMS</th>
+              <th class="text-right p-4 font-semibold">10k / mo</th>
+              <th class="text-right p-4 font-semibold">100k / mo</th>
+              <th class="text-right p-4 font-semibold">1M / mo</th>
+              <th class="text-right p-4 font-semibold">vs Twilio</th>
+              <th class="text-right p-4 font-semibold">Compare</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            {providers.map((p, i) => {
+              const rate = p.pricing.sms_outbound_us!;
+              const savePct = Math.round((1 - rate / twilioRate) * 100);
+              return (
+                <tr class={i < 2 ? 'bg-emerald-50/40' : ''}>
+                  <td class="p-4">
+                    <a href={`/reviews/${p.slug}/`} class="flex items-center gap-2.5 font-semibold text-gray-900 hover:text-primary">
+                      <ProviderLogo slug={p.slug} name={p.name} size="sm" />
+                      <span>{p.name}</span>
+                    </a>
+                  </td>
+                  <td class="p-4 text-right font-mono font-bold text-gray-900">${rate.toFixed(4)}</td>
+                  <td class="p-4 text-right font-mono text-gray-600">${Math.round(rate * 10000).toLocaleString()}</td>
+                  <td class="p-4 text-right font-mono text-gray-600">${Math.round(rate * 100000).toLocaleString()}</td>
+                  <td class="p-4 text-right font-mono font-semibold text-gray-900">${Math.round(rate * 1000000).toLocaleString()}</td>
+                  <td class={`p-4 text-right font-mono font-semibold ${savePct > 0 ? 'text-accent' : 'text-gray-500'}`}>
+                    {p.slug === 'twilio' ? 'Baseline' : savePct > 0 ? `-${savePct}%` : `+${Math.abs(savePct)}%`}
+                  </td>
+                  <td class="p-4 text-right whitespace-nowrap">
+                    {p.slug !== 'twilio' ? (
+                      <a href={`/compare/twilio-vs-${p.slug}/`} class="text-xs font-semibold text-primary hover:underline">vs Twilio &rarr;</a>
+                    ) : (
+                      <a href="/twilio-alternatives/" class="text-xs font-semibold text-primary hover:underline">Alternatives &rarr;</a>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
+      <div class="bg-surface rounded-xl border border-border p-5">
+        <h2 class="font-bold text-gray-900 mb-2">Cheapest Overall: Telnyx &amp; Bandwidth</h2>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          Both start at <strong>$0.0040/SMS</strong> in the US. Choose <a href="/reviews/telnyx/" class="text-primary hover:underline">Telnyx</a> for fast self-serve developer onboarding, or <a href="/reviews/bandwidth/" class="text-primary hover:underline">Bandwidth</a> for 500k+ monthly enterprise volume.
+        </p>
+      </div>
+      <div class="bg-surface rounded-xl border border-border p-5">
+        <h2 class="font-bold text-gray-900 mb-2">Best Value Twilio Drop-In: Plivo</h2>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          At <strong>$0.0050/SMS</strong> (37% below Twilio), <a href="/compare/twilio-vs-plivo/" class="text-primary hover:underline">Plivo</a> delivers clean SDKs, strong global routes, and predictable 10DLC support.
+        </p>
+      </div>
+      <div class="bg-surface rounded-xl border border-border p-5">
+        <h2 class="font-bold text-gray-900 mb-2">Watch Out for Hidden Multipliers</h2>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          Carrier surcharges ($0.002–$0.004) and accidental Unicode segments can double your bill. Verify templates with our <a href="/tools/sms-segment-calculator/" class="text-primary hover:underline">SMS Segment Calculator</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="bg-surface rounded-2xl border border-border p-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-bold text-gray-900">Sending Outside the US?</h2>
+        <p class="text-sm text-gray-600 mt-1">Compare destination-specific rates for Germany, UK, Spain, and India.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="/pricing/germany/" class="px-3.5 py-2 rounded-lg bg-white border border-border text-xs font-semibold hover:border-primary">Germany</a>
+        <a href="/pricing/uk/" class="px-3.5 py-2 rounded-lg bg-white border border-border text-xs font-semibold hover:border-primary">UK</a>
+        <a href="/pricing/spain/" class="px-3.5 py-2 rounded-lg bg-white border border-border text-xs font-semibold hover:border-primary">Spain</a>
+        <a href="/pricing/india/" class="px-3.5 py-2 rounded-lg bg-white border border-border text-xs font-semibold hover:border-primary">India</a>
+        <a href="/tools/pricing-calculator/" class="px-3.5 py-2 rounded-lg bg-gray-900 dark:bg-primary text-white dark:text-[#0b0d10] text-xs font-semibold">Pricing Calculator</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

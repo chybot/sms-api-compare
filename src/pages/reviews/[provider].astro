@@ -95,7 +95,7 @@ const jsonLd = [reviewSchema, breadcrumbSchema];
       <ol class="flex items-center gap-2 text-sm text-gray-500">
         <li><a href="/" class="hover:text-primary transition-colors">Home</a></li>
         <li class="before:content-['/'] before:mx-2 before:text-gray-300">
-          <a href="/" class="hover:text-primary transition-colors">Reviews</a>
+          <a href="/reviews/" class="hover:text-primary transition-colors">Reviews</a>
         </li>
         <li class="before:content-['/'] before:mx-2 before:text-gray-300">
           <span class="text-gray-900 font-medium">{p.name}</span>
@@ -328,7 +328,11 @@ const jsonLd = [reviewSchema, breadcrumbSchema];
           ))}
         </ul>
         <p class="mt-4 text-sm text-gray-600">
-          If the above are dealbreakers for your use case, see the <a href={`/${p.slug}-alternatives/`} class="text-primary hover:underline font-medium">{p.name} alternatives</a> page.
+          {['twilio', 'plivo', 'vonage', 'telnyx', 'bandwidth', 'sinch'].includes(p.slug) ? (
+            <>If the above are dealbreakers for your use case, see the <a href={`/${p.slug}-alternatives/`} class="text-primary hover:underline font-medium">{p.name} alternatives</a> page.</>
+          ) : (
+            <>Comparing lower-cost options? See our <a href="/guides/cheapest-sms-api/" class="text-primary hover:underline font-medium">cheapest SMS APIs leaderboard</a> or <a href="/twilio-alternatives/" class="text-primary hover:underline font-medium">top Twilio alternatives</a>.</>
+          )}
         </p>
       </div>
     </section>
@@ -350,6 +354,19 @@ const jsonLd = [reviewSchema, breadcrumbSchema];
             </span>
           </a>
         ))}
+      </div>
+    </section>
+
+    <!-- Related Guides & Tools -->
+    <section class="bg-surface rounded-2xl border border-border p-6 mb-10">
+      <h2 class="text-lg font-bold text-gray-900 mb-3">Related Developer Guides &amp; Tools</h2>
+      <div class="flex flex-wrap gap-2.5 text-xs font-medium">
+        <a href="/guides/cheapest-sms-api/" class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">Cheapest SMS APIs &rarr;</a>
+        <a href="/guides/sms-otp-api/" class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">Best SMS OTP APIs &rarr;</a>
+        <a href="/guides/bulk-sms-api/" class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">Bulk SMS API Guide &rarr;</a>
+        <a href="/guides/sms-broadcast-api/" class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">SMS Broadcast APIs &rarr;</a>
+        <a href="/pricing/" class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">Country SMS Rates &rarr;</a>
+        <a href="/tools/sms-segment-calculator/" class="px-3 py-1.5 rounded-md bg-white border border-border text-gray-700 hover:border-primary hover:text-primary transition-colors">SMS Segment Calculator &rarr;</a>
       </div>
     </section>
 

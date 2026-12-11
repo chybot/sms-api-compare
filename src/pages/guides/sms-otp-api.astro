@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProviderLogo from '../../components/ProviderLogo.astro';
+import { getAllProviders } from '../../data/providers';
+
+const otpProviders = getAllProviders()
+  .filter(p => p.features.verify_otp)
+  .sort((a, b) => (a.pricing.verify_per_auth ?? 999) - (b.pricing.verify_per_auth ?? 999));
+
+const title = 'Best SMS OTP & Verification APIs (2026): Verify Pricing & Latency';
+const description = 'Compare the best SMS OTP APIs for 2FA and login verification in 2026: Twilio Verify, Plivo Verify, Vonage Verify, Telnyx, Sinch & Firebase Auth pricing compared.';
+
+const siteURL = 'https://smsapicompare.com';
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteURL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${siteURL}/guides/` },
+      { '@type': 'ListItem', position: 3, name: 'SMS OTP API' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'How much does an SMS OTP API cost per verification?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Managed Verify APIs typically charge $0.00 to $0.05 per successful verification on top of the underlying SMS termination fee. Sending your own OTP code over a standard SMS API costs as little as $0.0040–$0.0050 per US login.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Should I use a managed Verify API or build my own OTP over SMS?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Use a managed Verify API (Twilio Verify, Vonage Verify, Plivo Verify) if you need built-in SMS pumping fraud protection, multi-channel fallback (Voice/WhatsApp), and pre-approved global Sender IDs. Build your own over Telnyx or Plivo SMS if you have strict cost targets and already handle rate-limiting and fraud.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} jsonLd={schemas}>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav aria-label="Breadcrumb" class="mb-6">
+      <ol class="flex items-center gap-2 text-sm text-gray-500">
+        <li><a href="/" class="hover:text-primary transition-colors">Home</a></li>
+        <li class="before:content-['/'] before:mx-2 before:text-gray-300">
+          <a href="/guides/" class="hover:text-primary transition-colors">Guides</a>
+        </li>
+        <li class="before:content-['/'] before:mx-2 before:text-gray-300">
+          <span class="text-gray-900 font-medium">SMS OTP API</span>
+        </li>
+      </ol>
+    </nav>
+
+    <header class="mb-10">
+      <span class="inline-block px-2.5 py-1 rounded-md bg-primary/10 text-primary font-mono text-xs font-semibold mb-3">
+        OTP &amp; 2FA VERIFICATION &middot; 2026
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900">
+        Best SMS OTP APIs for Login &amp; 2FA (2026)
+      </h1>
+      <p class="mt-4 text-base sm:text-lg text-gray-600 max-w-3xl leading-relaxed">
+        One-time passcode (OTP) delivery is the highest-stakes SMS workflow: a 15-second delay causes login abandonment, and unguarded OTP endpoints are prime targets for SMS pumping (toll fraud). Compare Verify API fees, underlying SMS costs, and fraud protection below.
+      </p>
+    </header>
+
+    <section class="mb-12">
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">SMS OTP &amp; Verify API Pricing Comparison</h2>
+      <div class="overflow-x-auto rounded-xl border border-border bg-white">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-surface border-b border-border text-xs font-mono uppercase text-gray-500">
+              <th class="text-left p-4 font-semibold">Provider</th>
+              <th class="text-right p-4 font-semibold">Verify Fee / Auth</th>
+              <th class="text-right p-4 font-semibold">US SMS Rate</th>
+              <th class="text-left p-4 font-semibold">Global Reach</th>
+              <th class="text-left p-4 font-semibold">Best For</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            {otpProviders.map(p => (
+              <tr>
+                <td class="p-4">
+                  <a href={`/reviews/${p.slug}/`} class="flex items-center gap-2.5 font-semibold text-gray-900 hover:text-primary">
+                    <ProviderLogo slug={p.slug} name={p.name} size="sm" />
+                    <span>{p.name}</span>
+                  </a>
+                </td>
+                <td class="p-4 text-right font-mono font-bold text-gray-900">
+                  {p.pricing.verify_per_auth !== null ? `$${p.pricing.verify_per_auth.toFixed(3)}` : 'Included / Custom'}
+                </td>
+                <td class="p-4 text-right font-mono text-gray-600">
+                  {p.pricing.sms_outbound_us !== null ? `$${p.pricing.sms_outbound_us.toFixed(4)}` : 'Tiered'}
+                </td>
+                <td class="p-4 text-gray-600">{p.performance.global_coverage}</td>
+                <td class="p-4 text-xs text-gray-600">{p.best_for}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+      <div class="bg-surface rounded-xl border border-border p-6">
+        <h2 class="font-bold text-gray-900 mb-2">Regional OTP Delivery Matters</h2>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          Global OTP latency varies wildly by destination. Check our local deliverability and Sender ID rules for <a href="/pricing/germany/" class="text-primary hover:underline">Germany OTP SMS</a>, <a href="/pricing/uk/" class="text-primary hover:underline">UK</a>, <a href="/pricing/spain/" class="text-primary hover:underline">Spain</a>, and <a href="/pricing/india/" class="text-primary hover:underline">India (TRAI DLT)</a>.
+        </p>
+      </div>
+      <div class="bg-surface rounded-xl border border-border p-6">
+        <h2 class="font-bold text-gray-900 mb-2">DIY OTP vs Firebase Auth vs Twilio Verify</h2>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          Startups often start with <a href="/compare/twilio-vs-firebase-auth/" class="text-primary hover:underline">Firebase Auth vs Twilio</a>, then migrate to <a href="/compare/twilio-vs-plivo/" class="text-primary hover:underline">Plivo</a> or <a href="/compare/twilio-vs-vonage/" class="text-primary hover:underline">Vonage</a> once monthly auth volumes exceed 50,000 logins.
+        </p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

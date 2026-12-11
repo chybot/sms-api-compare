@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProviderLogo from '../../components/ProviderLogo.astro';
+import { getAllProviders } from '../../data/providers';
+
+const providers = getAllProviders()
+  .filter(p => p.pricing.sms_outbound_us !== null)
+  .sort((a, b) => a.pricing.sms_outbound_us! - b.pricing.sms_outbound_us!);
+
+const title = 'Best Bulk SMS API for Developers (2026): Gateway Rates & Throughput';
+const description = 'Compare the best bulk SMS API gateways for developers in 2026. Evaluate per-SMS pricing at 100k–1M messages, MPS throughput, 10DLC vs Short Codes & webhook reliability.';
+
+const siteURL = 'https://smsapicompare.com';
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteURL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${siteURL}/guides/` },
+      { '@type': 'ListItem', position: 3, name: 'Bulk SMS API' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Can I send bulk SMS through an API?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Modern bulk SMS APIs (Telnyx, Bandwidth, Plivo, Sinch, Twilio) let you send thousands to millions of messages via REST APIs using Messaging Services, sender pools, and asynchronous delivery receipt webhooks.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'What is the cheapest bulk SMS gateway API for 100,000+ messages?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Telnyx and Bandwidth cost roughly $400 per 100,000 US SMS segments ($0.0040/SMS base rate), compared to $500 on Plivo and $790 on Twilio before carrier surcharges.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} jsonLd={schemas}>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav aria-label="Breadcrumb" class="mb-6">
+      <ol class="flex items-center gap-2 text-sm text-gray-500">
+        <li><a href="/" class="hover:text-primary transition-colors">Home</a></li>
+        <li class="before:content-['/'] before:mx-2 before:text-gray-300">
+          <a href="/guides/" class="hover:text-primary transition-colors">Guides</a>
+        </li>
+        <li class="before:content-['/'] before:mx-2 before:text-gray-300">
+          <span class="text-gray-900 font-medium">Bulk SMS API</span>
+        </li>
+      </ol>
+    </nav>
+
+    <header class="mb-10">
+      <span class="inline-block px-2.5 py-1 rounded-md bg-primary/10 text-primary font-mono text-xs font-semibold mb-3">
+        BULK SMS GATEWAY API &middot; 2026
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900">
+        Best Bulk SMS APIs for Developers (2026)
+      </h1>
+      <p class="mt-4 text-base sm:text-lg text-gray-600 max-w-3xl leading-relaxed">
+        Sending bulk SMS via API is very different from single transactional alerts. At 50k–1M+ messages per month, your real bottlenecks are <strong>carrier throughput (MPS)</strong>, <strong>10DLC / Short Code compliance</strong>, and <strong>per-segment pricing</strong>.
+      </p>
+    </header>
+
+    <section class="mb-12">
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">Bulk SMS API Gateway Pricing &amp; Capabilities</h2>
+      <div class="overflow-x-auto rounded-xl border border-border bg-white">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-surface border-b border-border text-xs font-mono uppercase text-gray-500">
+              <th class="text-left p-4 font-semibold">Gateway Provider</th>
+              <th class="text-right p-4 font-semibold">US Rate</th>
+              <th class="text-right p-4 font-semibold">250k SMS</th>
+              <th class="text-center p-4 font-semibold">10DLC</th>
+              <th class="text-center p-4 font-semibold">Short Code</th>
+              <th class="text-left p-4 font-semibold">Volume Discount</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            {providers.slice(0, 8).map(p => (
+              <tr>
+                <td class="p-4">
+                  <a href={`/reviews/${p.slug}/`} class="flex items-center gap-2.5 font-semibold text-gray-900 hover:text-primary">
+                    <ProviderLogo slug={p.slug} name={p.name} size="sm" />
+                    <span>{p.name}</span>
+                  </a>
+                </td>
+                <td class="p-4 text-right font-mono font-bold">${p.pricing.sms_outbound_us!.toFixed(4)}</td>
+                <td class="p-4 text-right font-mono text-gray-700">${Math.round(p.pricing.sms_outbound_us! * 250000).toLocaleString()}</td>
+                <td class="p-4 text-center">{p.features['10dlc'] ? 'Yes' : 'No'}</td>
+                <td class="p-4 text-center">{p.features.short_code ? 'Yes' : 'No'}</td>
+                <td class="p-4 text-xs text-gray-600">{p.pricing.volume_discount}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+      <div class="bg-surface rounded-xl border border-border p-6">
+        <h2 class="font-bold text-gray-900 mb-2">How Bulk SMS API Queueing Works</h2>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          Instead of throttling API requests on your own server, enterprise gateways let you push bursts into a managed queue (e.g., Twilio Messaging Services or Telnyx Messaging Profiles) that paces delivery across your 10DLC or Short Code throughput limit and posts status updates to your webhook.
+        </p>
+      </div>
+      <div class="bg-surface rounded-xl border border-border p-6">
+        <h2 class="font-bold text-gray-900 mb-2">Pre-Flight Checklist Before a 100k Blast</h2>
+        <ul class="text-sm text-gray-600 space-y-1.5 list-disc pl-5">
+          <li>Check segment count in our <a href="/tools/sms-segment-calculator/" class="text-primary hover:underline">SMS Segment Calculator</a> (avoid accidental UCS-2).</li>
+          <li>Verify carrier compliance for <a href="/pricing/us/" class="text-primary hover:underline">US 10DLC</a> or <a href="/pricing/spain/" class="text-primary hover:underline">EU GDPR</a>.</li>
+          <li>Run a <a href="/tools/pricing-calculator/" class="text-primary hover:underline">full cost simulation</a> including carrier pass-through fees.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="flex flex-wrap gap-3">
+      <a href="/guides/sms-broadcast-api/" class="px-4 py-2 rounded-lg bg-surface border border-border text-xs font-semibold hover:border-primary">SMS Broadcast API Guide &rarr;</a>
+      <a href="/guides/cheapest-sms-api/" class="px-4 py-2 rounded-lg bg-surface border border-border text-xs font-semibold hover:border-primary">Cheapest SMS APIs &rarr;</a>
+      <a href="/compare/twilio-vs-telnyx/" class="px-4 py-2 rounded-lg bg-surface border border-border text-xs font-semibold hover:border-primary">Twilio vs Telnyx &rarr;</a>
+    </section>
+  </div>
+</BaseLayout>
