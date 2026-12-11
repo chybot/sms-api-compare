@@ -31,7 +31,7 @@ const sortedAlternatives = [...alternatives].sort((x, y) => {
   return priceA - priceB;
 });
 
-const title = `Top 10 ${provider.name} Alternatives (2026)`;
+const title = `10 Best ${provider.name} Alternatives (2026): Cheaper SMS APIs Compared`;
 
 // Description with specific competitor names and lowest price anchor
 const description = (() => {
@@ -81,7 +81,7 @@ const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: siteURL },
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteURL}/` },
     { '@type': 'ListItem', position: 2, name: `${provider.name} Alternatives` },
   ],
 };
@@ -105,7 +105,7 @@ const jsonLd = [faqSchema, breadcrumbSchema];
     <!-- Header -->
     <div class="mb-10">
       <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900">
-        Top 10 {provider.name} Alternatives (2026)
+        10 Best {provider.name} Alternatives (2026): Cheaper &amp; Faster SMS APIs
       </h1>
       <p class="mt-4 text-lg text-gray-600 max-w-3xl">
         {provider.name} is a leading SMS API provider, but it may not be the best fit for every team. Here are the top alternatives, ranked by value and relevance.
@@ -169,7 +169,7 @@ const jsonLd = [faqSchema, breadcrumbSchema];
               </div>
 
               <a
-                href={`/compare/${slugPriority(provider.slug) <= slugPriority(alt.slug) ? `${provider.slug}-vs-${alt.slug}` : `${alt.slug}-vs-${provider.slug}`}`}
+                href={`/compare/${slugPriority(provider.slug) <= slugPriority(alt.slug) ? `${provider.slug}-vs-${alt.slug}` : `${alt.slug}-vs-${provider.slug}`}/`}
                 class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-dark transition-colors"
               >
                 Compare {provider.name} vs {alt.name}
@@ -208,7 +208,7 @@ const jsonLd = [faqSchema, breadcrumbSchema];
             {sortedAlternatives.slice(0, 6).map((alt, i) => (
               <tr class={i % 2 === 0 ? '' : 'bg-surface/50'}>
                 <td class="p-4 font-medium text-gray-900">
-                  <a href={`/reviews/${alt.slug}`} class="hover:text-primary transition-colors">{alt.name}</a>
+                  <a href={`/reviews/${alt.slug}/`} class="hover:text-primary transition-colors">{alt.name}</a>
                 </td>
                 <td class="p-4 font-mono">{formatPrice(alt.pricing.sms_outbound_us)}</td>
                 <td class="p-4 font-mono">{formatPrice(alt.pricing.sms_inbound_us)}</td>
@@ -236,7 +236,7 @@ const jsonLd = [faqSchema, breadcrumbSchema];
           <span class="flex-shrink-0 w-7 h-7 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">2</span>
           <div>
             <p class="font-semibold text-gray-900">Run a cost simulation</p>
-            <p class="text-sm text-gray-600 mt-0.5">Use our <a href="/tools/pricing-calculator" class="text-primary hover:underline">pricing calculator</a> to estimate your monthly bill under each alternative's rates.</p>
+            <p class="text-sm text-gray-600 mt-0.5">Use our <a href="/tools/pricing-calculator/" class="text-primary hover:underline">pricing calculator</a> to estimate your monthly bill under each alternative's rates.</p>
           </div>
         </div>
         <div class="flex gap-4">
@@ -255,6 +255,56 @@ const jsonLd = [faqSchema, breadcrumbSchema];
         </div>
       </div>
     </section>
+
+    <!-- Cost Savings by Volume -->
+    {provider.pricing.sms_outbound_us !== null && (
+      <section class="mt-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-3">
+          How Much Can You Save Switching from {provider.name}?
+        </h2>
+        <p class="text-sm text-gray-600 mb-6 max-w-3xl">
+          Estimated US outbound SMS spend at three common monthly volumes (before carrier surcharges and negotiated enterprise discounts).
+        </p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border border-border rounded-xl overflow-hidden">
+            <thead>
+              <tr class="bg-surface">
+                <th class="text-left p-4 font-semibold text-gray-700">Provider</th>
+                <th class="text-right p-4 font-semibold text-gray-700">10,000 SMS/mo</th>
+                <th class="text-right p-4 font-semibold text-gray-700">100,000 SMS/mo</th>
+                <th class="text-right p-4 font-semibold text-gray-700">500,000 SMS/mo</th>
+                <th class="text-right p-4 font-semibold text-gray-700">Est. Savings vs {provider.name}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr class="bg-amber-50/60 font-medium">
+                <td class="p-4 text-gray-900">{provider.name} (Baseline)</td>
+                <td class="p-4 text-right font-mono">${(provider.pricing.sms_outbound_us * 10000).toFixed(0)}</td>
+                <td class="p-4 text-right font-mono">${(provider.pricing.sms_outbound_us * 100000).toFixed(0)}</td>
+                <td class="p-4 text-right font-mono">${(provider.pricing.sms_outbound_us * 500000).toFixed(0)}</td>
+                <td class="p-4 text-right text-gray-500">&mdash;</td>
+              </tr>
+              {sortedAlternatives.filter(a => a.pricing.sms_outbound_us !== null).slice(0, 6).map(alt => {
+                const diffPct = Math.round((1 - (alt.pricing.sms_outbound_us! / provider.pricing.sms_outbound_us!)) * 100);
+                return (
+                  <tr>
+                    <td class="p-4 font-medium text-gray-900">
+                      <a href={`/reviews/${alt.slug}/`} class="hover:text-primary">{alt.name}</a>
+                    </td>
+                    <td class="p-4 text-right font-mono">${(alt.pricing.sms_outbound_us! * 10000).toFixed(0)}</td>
+                    <td class="p-4 text-right font-mono">${(alt.pricing.sms_outbound_us! * 100000).toFixed(0)}</td>
+                    <td class="p-4 text-right font-mono">${(alt.pricing.sms_outbound_us! * 500000).toFixed(0)}</td>
+                    <td class={`p-4 text-right font-semibold ${diffPct > 0 ? 'text-accent' : 'text-gray-500'}`}>
+                      {diffPct > 0 ? `Save ${diffPct}%` : diffPct === 0 ? 'Same rate' : `+${Math.abs(diffPct)}%`}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
 
     <!-- FAQ -->
     <section class="mt-16">
@@ -297,7 +347,7 @@ const jsonLd = [faqSchema, breadcrumbSchema];
         <p class="text-white/80 mb-6 max-w-xl mx-auto">
           Use our pricing calculator to estimate your monthly costs and find the most affordable provider for your volume.
         </p>
-        <a href="/tools/pricing-calculator" class="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-white text-primary font-semibold hover:bg-gray-100 transition-colors">
+        <a href="/tools/pricing-calculator/" class="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-white text-primary font-semibold hover:bg-gray-100 transition-colors">
           Try the Pricing Calculator
         </a>
       </div>

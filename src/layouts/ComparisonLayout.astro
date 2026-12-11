@@ -35,7 +35,7 @@ const breadcrumbLD = {
       '@type': 'ListItem',
       position: 3,
       name: `${providerA.name} vs ${providerB.name}`,
-      item: `https://smsapicompare.com/compare/${providerA.slug}-vs-${providerB.slug}`,
+      item: `https://smsapicompare.com/compare/${providerA.slug}-vs-${providerB.slug}/`,
     },
   ],
 };
@@ -59,7 +59,7 @@ const faqLD = {
       <ol class="flex items-center gap-2 text-sm text-gray-500">
         <li><a href="/" class="hover:text-primary transition-colors">Home</a></li>
         <li class="before:content-['/'] before:mx-2 before:text-gray-300">
-          <a href="/compare/twilio-vs-plivo" class="hover:text-primary transition-colors">Comparisons</a>
+          <a href="/compare/" class="hover:text-primary transition-colors">Comparisons</a>
         </li>
         <li class="before:content-['/'] before:mx-2 before:text-gray-300">
           <span class="text-gray-900 font-medium">{providerA.name} vs {providerB.name}</span>

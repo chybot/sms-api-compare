@@ -8,6 +8,7 @@ import yaml from '@modyfi/vite-plugin-yaml';
 export default defineConfig({
   site: 'https://smsapicompare.com',
   output: 'static',
+  trailingSlash: 'always',
   integrations: [
     react(),
     sitemap(),

@@ -1,91 +1,94 @@
+# Sitemap alias redirect
+/sitemap.xml                        /sitemap-index.xml                   301
+
 # Reverse-direction comparison URL redirects (301)
 # Canonical slug always puts higher-priority provider first (twilio > vonage > plivo > ...)
 # These redirect alternate query-order URLs to the canonical page
 
 # twilio vs others (reverse)
-/compare/vonage-vs-twilio        /compare/twilio-vs-vonage        301
-/compare/plivo-vs-twilio         /compare/twilio-vs-plivo         301
-/compare/sinch-vs-twilio         /compare/twilio-vs-sinch         301
-/compare/messagebird-vs-twilio   /compare/twilio-vs-messagebird   301
-/compare/telnyx-vs-twilio        /compare/twilio-vs-telnyx        301
-/compare/bandwidth-vs-twilio     /compare/twilio-vs-bandwidth     301
-/compare/infobip-vs-twilio       /compare/twilio-vs-infobip       301
-/compare/ringcentral-vs-twilio   /compare/twilio-vs-ringcentral   301
-/compare/clicksend-vs-twilio     /compare/twilio-vs-clicksend     301
-/compare/aws-sns-vs-twilio       /compare/twilio-vs-aws-sns       301
-/compare/firebase-auth-vs-twilio /compare/twilio-vs-firebase-auth 301
+/compare/vonage-vs-twilio           /compare/twilio-vs-vonage/           301
+/compare/plivo-vs-twilio            /compare/twilio-vs-plivo/            301
+/compare/sinch-vs-twilio            /compare/twilio-vs-sinch/            301
+/compare/messagebird-vs-twilio      /compare/twilio-vs-messagebird/      301
+/compare/telnyx-vs-twilio           /compare/twilio-vs-telnyx/           301
+/compare/bandwidth-vs-twilio        /compare/twilio-vs-bandwidth/        301
+/compare/infobip-vs-twilio          /compare/twilio-vs-infobip/          301
+/compare/ringcentral-vs-twilio      /compare/twilio-vs-ringcentral/      301
+/compare/clicksend-vs-twilio        /compare/twilio-vs-clicksend/        301
+/compare/aws-sns-vs-twilio          /compare/twilio-vs-aws-sns/          301
+/compare/firebase-auth-vs-twilio    /compare/twilio-vs-firebase-auth/    301
 
 # vonage vs others (reverse)
-/compare/plivo-vs-vonage         /compare/vonage-vs-plivo         301
-/compare/sinch-vs-vonage         /compare/vonage-vs-sinch         301
-/compare/messagebird-vs-vonage   /compare/vonage-vs-messagebird   301
-/compare/telnyx-vs-vonage        /compare/vonage-vs-telnyx        301
-/compare/bandwidth-vs-vonage     /compare/vonage-vs-bandwidth     301
-/compare/infobip-vs-vonage       /compare/vonage-vs-infobip       301
-/compare/ringcentral-vs-vonage   /compare/vonage-vs-ringcentral   301
-/compare/clicksend-vs-vonage     /compare/vonage-vs-clicksend     301
-/compare/aws-sns-vs-vonage       /compare/vonage-vs-aws-sns       301
-/compare/firebase-auth-vs-vonage /compare/vonage-vs-firebase-auth 301
+/compare/plivo-vs-vonage            /compare/vonage-vs-plivo/            301
+/compare/sinch-vs-vonage            /compare/vonage-vs-sinch/            301
+/compare/messagebird-vs-vonage      /compare/vonage-vs-messagebird/      301
+/compare/telnyx-vs-vonage           /compare/vonage-vs-telnyx/           301
+/compare/bandwidth-vs-vonage        /compare/vonage-vs-bandwidth/        301
+/compare/infobip-vs-vonage          /compare/vonage-vs-infobip/          301
+/compare/ringcentral-vs-vonage      /compare/vonage-vs-ringcentral/      301
+/compare/clicksend-vs-vonage        /compare/vonage-vs-clicksend/        301
+/compare/aws-sns-vs-vonage          /compare/vonage-vs-aws-sns/          301
+/compare/firebase-auth-vs-vonage    /compare/vonage-vs-firebase-auth/    301
 
 # plivo vs others (reverse)
-/compare/sinch-vs-plivo          /compare/plivo-vs-sinch          301
-/compare/messagebird-vs-plivo    /compare/plivo-vs-messagebird    301
-/compare/telnyx-vs-plivo         /compare/plivo-vs-telnyx         301
-/compare/bandwidth-vs-plivo      /compare/plivo-vs-bandwidth      301
-/compare/infobip-vs-plivo        /compare/plivo-vs-infobip        301
-/compare/ringcentral-vs-plivo    /compare/plivo-vs-ringcentral    301
-/compare/clicksend-vs-plivo      /compare/plivo-vs-clicksend      301
-/compare/aws-sns-vs-plivo        /compare/plivo-vs-aws-sns        301
-/compare/firebase-auth-vs-plivo  /compare/plivo-vs-firebase-auth  301
+/compare/sinch-vs-plivo             /compare/plivo-vs-sinch/             301
+/compare/messagebird-vs-plivo       /compare/plivo-vs-messagebird/       301
+/compare/telnyx-vs-plivo            /compare/plivo-vs-telnyx/            301
+/compare/bandwidth-vs-plivo         /compare/plivo-vs-bandwidth/         301
+/compare/infobip-vs-plivo           /compare/plivo-vs-infobip/           301
+/compare/ringcentral-vs-plivo       /compare/plivo-vs-ringcentral/       301
+/compare/clicksend-vs-plivo         /compare/plivo-vs-clicksend/         301
+/compare/aws-sns-vs-plivo           /compare/plivo-vs-aws-sns/           301
+/compare/firebase-auth-vs-plivo     /compare/plivo-vs-firebase-auth/     301
 
 # sinch vs others (reverse)
-/compare/messagebird-vs-sinch    /compare/sinch-vs-messagebird    301
-/compare/telnyx-vs-sinch         /compare/sinch-vs-telnyx         301
-/compare/bandwidth-vs-sinch      /compare/sinch-vs-bandwidth      301
-/compare/infobip-vs-sinch        /compare/sinch-vs-infobip        301
-/compare/ringcentral-vs-sinch    /compare/sinch-vs-ringcentral    301
-/compare/clicksend-vs-sinch      /compare/sinch-vs-clicksend      301
-/compare/aws-sns-vs-sinch        /compare/sinch-vs-aws-sns        301
-/compare/firebase-auth-vs-sinch  /compare/sinch-vs-firebase-auth  301
+/compare/messagebird-vs-sinch       /compare/sinch-vs-messagebird/       301
+/compare/telnyx-vs-sinch            /compare/sinch-vs-telnyx/            301
+/compare/bandwidth-vs-sinch         /compare/sinch-vs-bandwidth/         301
+/compare/infobip-vs-sinch           /compare/sinch-vs-infobip/           301
+/compare/ringcentral-vs-sinch       /compare/sinch-vs-ringcentral/       301
+/compare/clicksend-vs-sinch         /compare/sinch-vs-clicksend/         301
+/compare/aws-sns-vs-sinch           /compare/sinch-vs-aws-sns/           301
+/compare/firebase-auth-vs-sinch     /compare/sinch-vs-firebase-auth/     301
 
 # messagebird vs others (reverse)
-/compare/telnyx-vs-messagebird        /compare/messagebird-vs-telnyx        301
-/compare/bandwidth-vs-messagebird     /compare/messagebird-vs-bandwidth     301
-/compare/infobip-vs-messagebird       /compare/messagebird-vs-infobip       301
-/compare/ringcentral-vs-messagebird   /compare/messagebird-vs-ringcentral   301
-/compare/clicksend-vs-messagebird     /compare/messagebird-vs-clicksend     301
-/compare/aws-sns-vs-messagebird       /compare/messagebird-vs-aws-sns       301
-/compare/firebase-auth-vs-messagebird /compare/messagebird-vs-firebase-auth 301
+/compare/telnyx-vs-messagebird      /compare/messagebird-vs-telnyx/      301
+/compare/bandwidth-vs-messagebird   /compare/messagebird-vs-bandwidth/   301
+/compare/infobip-vs-messagebird     /compare/messagebird-vs-infobip/     301
+/compare/ringcentral-vs-messagebird /compare/messagebird-vs-ringcentral/ 301
+/compare/clicksend-vs-messagebird   /compare/messagebird-vs-clicksend/   301
+/compare/aws-sns-vs-messagebird     /compare/messagebird-vs-aws-sns/     301
+/compare/firebase-auth-vs-messagebird /compare/messagebird-vs-firebase-auth/ 301
 
 # telnyx vs others (reverse)
-/compare/bandwidth-vs-telnyx     /compare/telnyx-vs-bandwidth     301
-/compare/infobip-vs-telnyx       /compare/telnyx-vs-infobip       301
-/compare/ringcentral-vs-telnyx   /compare/telnyx-vs-ringcentral   301
-/compare/clicksend-vs-telnyx     /compare/telnyx-vs-clicksend     301
-/compare/aws-sns-vs-telnyx       /compare/telnyx-vs-aws-sns       301
-/compare/firebase-auth-vs-telnyx /compare/telnyx-vs-firebase-auth 301
+/compare/bandwidth-vs-telnyx        /compare/telnyx-vs-bandwidth/        301
+/compare/infobip-vs-telnyx          /compare/telnyx-vs-infobip/          301
+/compare/ringcentral-vs-telnyx      /compare/telnyx-vs-ringcentral/      301
+/compare/clicksend-vs-telnyx        /compare/telnyx-vs-clicksend/        301
+/compare/aws-sns-vs-telnyx          /compare/telnyx-vs-aws-sns/          301
+/compare/firebase-auth-vs-telnyx    /compare/telnyx-vs-firebase-auth/    301
 
 # bandwidth vs others (reverse)
-/compare/infobip-vs-bandwidth       /compare/bandwidth-vs-infobip       301
-/compare/ringcentral-vs-bandwidth   /compare/bandwidth-vs-ringcentral   301
-/compare/clicksend-vs-bandwidth     /compare/bandwidth-vs-clicksend     301
-/compare/aws-sns-vs-bandwidth       /compare/bandwidth-vs-aws-sns       301
-/compare/firebase-auth-vs-bandwidth /compare/bandwidth-vs-firebase-auth 301
+/compare/infobip-vs-bandwidth       /compare/bandwidth-vs-infobip/       301
+/compare/ringcentral-vs-bandwidth   /compare/bandwidth-vs-ringcentral/   301
+/compare/clicksend-vs-bandwidth     /compare/bandwidth-vs-clicksend/     301
+/compare/aws-sns-vs-bandwidth       /compare/bandwidth-vs-aws-sns/       301
+/compare/firebase-auth-vs-bandwidth /compare/bandwidth-vs-firebase-auth/ 301
 
 # infobip vs others (reverse)
-/compare/ringcentral-vs-infobip   /compare/infobip-vs-ringcentral   301
-/compare/clicksend-vs-infobip     /compare/infobip-vs-clicksend     301
-/compare/aws-sns-vs-infobip       /compare/infobip-vs-aws-sns       301
-/compare/firebase-auth-vs-infobip /compare/infobip-vs-firebase-auth 301
+/compare/ringcentral-vs-infobip     /compare/infobip-vs-ringcentral/     301
+/compare/clicksend-vs-infobip       /compare/infobip-vs-clicksend/       301
+/compare/aws-sns-vs-infobip         /compare/infobip-vs-aws-sns/         301
+/compare/firebase-auth-vs-infobip   /compare/infobip-vs-firebase-auth/   301
 
 # ringcentral vs others (reverse)
-/compare/clicksend-vs-ringcentral     /compare/ringcentral-vs-clicksend     301
-/compare/aws-sns-vs-ringcentral       /compare/ringcentral-vs-aws-sns       301
-/compare/firebase-auth-vs-ringcentral /compare/ringcentral-vs-firebase-auth 301
+/compare/clicksend-vs-ringcentral   /compare/ringcentral-vs-clicksend/   301
+/compare/aws-sns-vs-ringcentral     /compare/ringcentral-vs-aws-sns/     301
+/compare/firebase-auth-vs-ringcentral /compare/ringcentral-vs-firebase-auth/ 301
 
 # clicksend vs others (reverse)
-/compare/aws-sns-vs-clicksend       /compare/clicksend-vs-aws-sns       301
-/compare/firebase-auth-vs-clicksend /compare/clicksend-vs-firebase-auth 301
+/compare/aws-sns-vs-clicksend       /compare/clicksend-vs-aws-sns/       301
+/compare/firebase-auth-vs-clicksend /compare/clicksend-vs-firebase-auth/ 301
 
 # aws-sns vs firebase-auth (reverse)
-/compare/firebase-auth-vs-aws-sns /compare/aws-sns-vs-firebase-auth 301
+/compare/firebase-auth-vs-aws-sns   /compare/aws-sns-vs-firebase-auth/   301

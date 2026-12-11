@@ -1,0 +1,239 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllProviders } from '../../data/providers';
+
+const providers = getAllProviders()
+  .filter(p => p.pricing.sms_outbound_us !== null)
+  .map(p => ({
+    slug: p.slug,
+    name: p.name,
+    rate: p.pricing.sms_outbound_us!,
+  }))
+  .sort((a, b) => a.rate - b.rate);
+
+const title = 'SMS Segment Calculator (2026) — GSM-7 & Unicode Character Counter';
+const description = 'Free SMS segment calculator for developers. Detect GSM-7 vs UCS-2 Unicode encoding, highlight expensive characters, count segments, and compare real cost across 12 SMS APIs.';
+
+const siteURL = 'https://smsapicompare.com';
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'SMS Segment Calculator',
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Web',
+    url: `${siteURL}/tools/sms-segment-calculator/`,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'How many characters fit in one SMS segment?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'A standard GSM-7 SMS fits 160 characters in 1 segment, or 153 characters per segment when concatenated into 2 or more segments. If the message contains any non-GSM-7 character (such as an emoji or curly quote), encoding switches to UCS-2 with a limit of 70 characters for 1 segment or 67 characters per segment for multi-part messages.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Why did my 80-character SMS get billed as 2 segments?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'An 80-character SMS is billed as 2 segments whenever it contains at least one Unicode (UCS-2) character — commonly an emoji, em-dash, or smart quote copied from Word or Slack — which lowers the single-segment limit from 160 to 70 characters.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} jsonLd={schemas}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav aria-label="Breadcrumb" class="mb-6">
+      <ol class="flex items-center gap-2 text-sm text-gray-500">
+        <li><a href="/" class="hover:text-primary transition-colors">Home</a></li>
+        <li class="before:content-['/'] before:mx-2 before:text-gray-300">
+          <a href="/tools/pricing-calculator/" class="hover:text-primary transition-colors">Tools</a>
+        </li>
+        <li class="before:content-['/'] before:mx-2 before:text-gray-300">
+          <span class="text-gray-900 font-medium">SMS Segment Calculator</span>
+        </li>
+      </ol>
+    </nav>
+
+    <div class="mb-8">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900">SMS Segment &amp; Character Calculator</h1>
+      <p class="mt-3 text-lg text-gray-600 max-w-3xl">
+        Paste your SMS template below to detect GSM-7 vs UCS-2 Unicode encoding, spot hidden characters that double your bill, and see the exact cost across major SMS API providers.
+      </p>
+    </div>
+
+    <!-- Interactive Calculator -->
+    <div class="bg-white rounded-2xl border border-border p-6 mb-10">
+      <label for="sms-input" class="block text-sm font-semibold text-gray-800 mb-2">SMS Message Text</label>
+      <textarea
+        id="sms-input"
+        rows="4"
+        class="w-full rounded-xl border border-border p-4 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
+        placeholder="Type or paste your SMS message here..."
+      >Your verification code is 482910. It expires in 10 minutes. Do not share this code with anyone.</textarea>
+
+      <!-- Live Metrics -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5">
+        <div class="bg-surface rounded-xl border border-border p-4">
+          <p class="text-xs text-gray-500 uppercase font-semibold">Encoding</p>
+          <p id="stat-encoding" class="text-xl font-bold text-gray-900 mt-1">GSM-7</p>
+        </div>
+        <div class="bg-surface rounded-xl border border-border p-4">
+          <p class="text-xs text-gray-500 uppercase font-semibold">Segments</p>
+          <p id="stat-segments" class="text-xl font-bold text-primary mt-1">1</p>
+        </div>
+        <div class="bg-surface rounded-xl border border-border p-4">
+          <p class="text-xs text-gray-500 uppercase font-semibold">Characters / Units</p>
+          <p id="stat-chars" class="text-xl font-bold text-gray-900 mt-1">94</p>
+        </div>
+        <div class="bg-surface rounded-xl border border-border p-4">
+          <p class="text-xs text-gray-500 uppercase font-semibold">Remaining in Segment</p>
+          <p id="stat-remaining" class="text-xl font-bold text-gray-900 mt-1">66</p>
+        </div>
+      </div>
+
+      <div id="unicode-warning" class="hidden mt-4 rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900">
+        <strong>Unicode (UCS-2) detected!</strong> Non-GSM characters (<span id="unicode-chars" class="font-mono font-bold"></span>) reduced your limit from 160 to 70 characters per segment.
+      </div>
+    </div>
+
+    <!-- Live Cost Per 10,000 Sends -->
+    <section class="mb-14">
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">Estimated Cost for This Message (per 10,000 Recipients)</h2>
+      <p class="text-sm text-gray-500 mb-4">Updates automatically based on the exact segment count above (US outbound base rates).</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border border-border rounded-xl overflow-hidden">
+          <thead>
+            <tr class="bg-surface">
+              <th class="text-left p-4 font-semibold text-gray-700">Provider</th>
+              <th class="text-right p-4 font-semibold text-gray-700">Rate / Segment</th>
+              <th class="text-right p-4 font-semibold text-gray-700">Cost / Message</th>
+              <th class="text-right p-4 font-semibold text-gray-700">10,000 Sends</th>
+              <th class="text-center p-4 font-semibold text-gray-700">Review</th>
+            </tr>
+          </thead>
+          <tbody id="segment-cost-body" class="divide-y divide-border"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Educational Guide -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+      <div class="bg-surface rounded-xl border border-border p-6">
+        <h2 class="text-lg font-bold text-gray-900 mb-2">GSM-7 vs UCS-2 Segment Limits</h2>
+        <ul class="text-sm text-gray-600 space-y-2 list-disc pl-5">
+          <li><strong>GSM-7 (1 segment):</strong> up to 160 characters.</li>
+          <li><strong>GSM-7 (multi-segment):</strong> 153 characters per segment (7 bytes reserved for UDH header).</li>
+          <li><strong>GSM-7 extended chars</strong> (<code>^ &#123; &#125; \ [ ~ ] | €</code>): count as 2 character units each.</li>
+          <li><strong>UCS-2 / Unicode (1 segment):</strong> up to 70 characters.</li>
+          <li><strong>UCS-2 (multi-segment):</strong> 67 characters per segment.</li>
+        </ul>
+      </div>
+      <div class="bg-surface rounded-xl border border-border p-6">
+        <h2 class="text-lg font-bold text-gray-900 mb-2">Common Hidden Cost Traps</h2>
+        <ul class="text-sm text-gray-600 space-y-2 list-disc pl-5">
+          <li><strong>Smart quotes (&ldquo; &rdquo; &rsquo;)</strong> pasted from Google Docs or Notion trigger UCS-2.</li>
+          <li><strong>Em-dashes (&mdash;)</strong> and emojis cut capacity by more than 55%.</li>
+          <li><strong>Spanish &amp; German accents:</strong> characters like <code>ä, ö, ü, ß, ñ</code> are GSM-7 safe, while <code>á, í, ó, ú</code> trigger UCS-2!</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <script define:vars={{ providers }}>
+    const GSM_BASIC = new Set(
+      '@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà'
+    );
+    const GSM_EXT = new Set('^{}\\[~]|€');
+
+    function analyze(text) {
+      let isUnicode = false;
+      let gsmUnits = 0;
+      const nonGsm = new Set();
+
+      for (const ch of text) {
+        if (GSM_BASIC.has(ch)) {
+          gsmUnits += 1;
+        } else if (GSM_EXT.has(ch)) {
+          gsmUnits += 2;
+        } else {
+          isUnicode = true;
+          nonGsm.add(ch);
+        }
+      }
+
+      const length = isUnicode ? text.length : gsmUnits;
+      let segments = 0;
+      let remaining = 0;
+
+      if (length === 0) {
+        segments = 0;
+        remaining = isUnicode ? 70 : 160;
+      } else if (isUnicode) {
+        if (length <= 70) {
+          segments = 1;
+          remaining = 70 - length;
+        } else {
+          segments = Math.ceil(length / 67);
+          remaining = segments * 67 - length;
+        }
+      } else {
+        if (length <= 160) {
+          segments = 1;
+          remaining = 160 - length;
+        } else {
+          segments = Math.ceil(length / 153);
+          remaining = segments * 153 - length;
+        }
+      }
+
+      return { isUnicode, length, segments, remaining, nonGsm: Array.from(nonGsm) };
+    }
+
+    function render() {
+      const text = document.getElementById('sms-input').value;
+      const res = analyze(text);
+      document.getElementById('stat-encoding').textContent = res.isUnicode ? 'UCS-2 (Unicode)' : 'GSM-7';
+      document.getElementById('stat-segments').textContent = String(res.segments);
+      document.getElementById('stat-chars').textContent = String(res.length);
+      document.getElementById('stat-remaining').textContent = String(res.remaining);
+
+      const warn = document.getElementById('unicode-warning');
+      if (res.isUnicode) {
+        warn.classList.remove('hidden');
+        document.getElementById('unicode-chars').textContent = res.nonGsm.slice(0, 10).join(' ');
+      } else {
+        warn.classList.add('hidden');
+      }
+
+      const segs = Math.max(res.segments, 1);
+      const tbody = document.getElementById('segment-cost-body');
+      tbody.innerHTML = providers.map((p, i) => {
+        const perMsg = p.rate * segs;
+        const per10k = perMsg * 10000;
+        return `
+          <tr class="${i === 0 ? 'bg-emerald-50/40' : ''}">
+            <td class="p-4 font-semibold text-gray-900">${p.name}</td>
+            <td class="p-4 text-right font-mono text-gray-700">$${p.rate.toFixed(4)}</td>
+            <td class="p-4 text-right font-mono text-gray-900">$${perMsg.toFixed(4)}</td>
+            <td class="p-4 text-right font-mono font-semibold ${i === 0 ? 'text-accent' : 'text-gray-900'}">$${per10k.toFixed(2)}</td>
+            <td class="p-4 text-center"><a href="/reviews/${p.slug}/" class="text-primary hover:underline">Review</a></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('sms-input').addEventListener('input', render);
+    render();
+  </script>
+</BaseLayout>

@@ -7,9 +7,10 @@ interface Props {
   ogImage?: string;
   canonicalURL?: string;
   jsonLd?: object | object[];
+  noindex?: boolean;
 }
 
-const { title, description, ogImage = '/og-default.png', canonicalURL, jsonLd } = Astro.props;
+const { title, description, ogImage = '/og-default.png', canonicalURL, jsonLd, noindex = false } = Astro.props;
 const siteURL = Astro.site?.toString().replace(/\/$/, '') ?? 'https://smsapicompare.com';
 const canonical = canonicalURL ?? Astro.url.href;
 const absoluteOgImage = ogImage.startsWith('http') ? ogImage : `${siteURL}${ogImage}`;
@@ -41,7 +42,7 @@ const allSchemas = [websiteSchema, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ?
 
       gtag('config', 'G-V37V67N0GM');
     </script>
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
 
@@ -79,11 +80,12 @@ const allSchemas = [websiteSchema, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ?
           </a>
 
           <!-- Desktop Nav -->
-          <nav class="hidden md:flex items-center gap-8">
-            <a href="/" class="text-sm font-medium text-gray-600 hover:text-primary transition-colors">Home</a>
-            <a href="/compare/twilio-vs-plivo" class="text-sm font-medium text-gray-600 hover:text-primary transition-colors">Comparisons</a>
-            <a href="/#alternatives" class="text-sm font-medium text-gray-600 hover:text-primary transition-colors">Alternatives</a>
-            <a href="/tools/pricing-calculator" class="text-sm font-medium text-gray-700 hover:text-white bg-primary/10 hover:bg-primary px-4 py-2 rounded-lg transition-all">
+          <nav class="hidden md:flex items-center gap-7">
+            <a href="/compare/" class="text-sm font-medium text-gray-600 hover:text-primary transition-colors">Comparisons</a>
+            <a href="/pricing/" class="text-sm font-medium text-gray-600 hover:text-primary transition-colors">Country Pricing</a>
+            <a href="/guides/" class="text-sm font-medium text-gray-600 hover:text-primary transition-colors">Guides</a>
+            <a href="/twilio-alternatives/" class="text-sm font-medium text-gray-600 hover:text-primary transition-colors">Alternatives</a>
+            <a href="/tools/pricing-calculator/" class="text-sm font-medium text-gray-700 hover:text-white bg-primary/10 hover:bg-primary px-4 py-2 rounded-lg transition-all">
               Pricing Calculator
             </a>
           </nav>
@@ -108,10 +110,12 @@ const allSchemas = [websiteSchema, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ?
       <!-- Mobile Menu -->
       <div id="mobile-menu" class="hidden md:hidden border-t border-border bg-white">
         <nav class="flex flex-col px-4 py-4 gap-3">
-          <a href="/" class="text-sm font-medium text-gray-600 hover:text-primary py-2 transition-colors">Home</a>
-          <a href="/compare/twilio-vs-plivo" class="text-sm font-medium text-gray-600 hover:text-primary py-2 transition-colors">Comparisons</a>
-          <a href="/#alternatives" class="text-sm font-medium text-gray-600 hover:text-primary py-2 transition-colors">Alternatives</a>
-          <a href="/tools/pricing-calculator" class="text-sm font-medium text-white bg-primary px-4 py-2 rounded-lg text-center transition-colors hover:bg-primary-dark">
+          <a href="/compare/" class="text-sm font-medium text-gray-600 hover:text-primary py-2 transition-colors">Comparisons</a>
+          <a href="/pricing/" class="text-sm font-medium text-gray-600 hover:text-primary py-2 transition-colors">Country Pricing</a>
+          <a href="/guides/" class="text-sm font-medium text-gray-600 hover:text-primary py-2 transition-colors">Guides</a>
+          <a href="/twilio-alternatives/" class="text-sm font-medium text-gray-600 hover:text-primary py-2 transition-colors">Alternatives</a>
+          <a href="/tools/sms-segment-calculator/" class="text-sm font-medium text-gray-600 hover:text-primary py-2 transition-colors">Segment Calculator</a>
+          <a href="/tools/pricing-calculator/" class="text-sm font-medium text-white bg-primary px-4 py-2 rounded-lg text-center transition-colors hover:bg-primary-dark">
             Pricing Calculator
           </a>
         </nav>
@@ -139,20 +143,23 @@ const allSchemas = [websiteSchema, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ?
           <div>
             <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Top Comparisons</h3>
             <ul class="mt-3 space-y-2">
-              <li><a href="/compare/twilio-vs-plivo" class="text-sm text-gray-500 hover:text-primary transition-colors">Twilio vs Plivo</a></li>
-              <li><a href="/compare/twilio-vs-vonage" class="text-sm text-gray-500 hover:text-primary transition-colors">Twilio vs Vonage</a></li>
-              <li><a href="/compare/twilio-vs-messagebird" class="text-sm text-gray-500 hover:text-primary transition-colors">Twilio vs Bird</a></li>
-              <li><a href="/compare/twilio-vs-telnyx" class="text-sm text-gray-500 hover:text-primary transition-colors">Twilio vs Telnyx</a></li>
+              <li><a href="/compare/" class="text-sm text-gray-500 hover:text-primary transition-colors">All 66 Comparisons</a></li>
+              <li><a href="/compare/twilio-vs-plivo/" class="text-sm text-gray-500 hover:text-primary transition-colors">Twilio vs Plivo</a></li>
+              <li><a href="/compare/twilio-vs-vonage/" class="text-sm text-gray-500 hover:text-primary transition-colors">Twilio vs Vonage</a></li>
+              <li><a href="/compare/twilio-vs-messagebird/" class="text-sm text-gray-500 hover:text-primary transition-colors">Twilio vs Bird</a></li>
+              <li><a href="/compare/twilio-vs-telnyx/" class="text-sm text-gray-500 hover:text-primary transition-colors">Twilio vs Telnyx</a></li>
             </ul>
           </div>
 
           <!-- Resources -->
           <div>
-            <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Resources</h3>
+            <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Resources &amp; Tools</h3>
             <ul class="mt-3 space-y-2">
-              <li><a href="/twilio-alternatives" class="text-sm text-gray-500 hover:text-primary transition-colors">Twilio Alternatives</a></li>
-              <li><a href="/vonage-alternatives" class="text-sm text-gray-500 hover:text-primary transition-colors">Vonage Alternatives</a></li>
-              <li><a href="/tools/pricing-calculator" class="text-sm text-gray-500 hover:text-primary transition-colors">Pricing Calculator</a></li>
+              <li><a href="/twilio-alternatives/" class="text-sm text-gray-500 hover:text-primary transition-colors">Twilio Alternatives</a></li>
+              <li><a href="/pricing/" class="text-sm text-gray-500 hover:text-primary transition-colors">SMS Pricing by Country</a></li>
+              <li><a href="/guides/" class="text-sm text-gray-500 hover:text-primary transition-colors">Developer Guides</a></li>
+              <li><a href="/tools/pricing-calculator/" class="text-sm text-gray-500 hover:text-primary transition-colors">Pricing Calculator</a></li>
+              <li><a href="/tools/sms-segment-calculator/" class="text-sm text-gray-500 hover:text-primary transition-colors">SMS Segment Calculator</a></li>
             </ul>
           </div>
 
@@ -160,10 +167,10 @@ const allSchemas = [websiteSchema, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ?
           <div>
             <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Legal</h3>
             <ul class="mt-3 space-y-2">
-              <li><a href="/about" class="text-sm text-gray-500 hover:text-primary transition-colors">About Us</a></li>
-              <li><a href="/privacy" class="text-sm text-gray-500 hover:text-primary transition-colors">Privacy Policy</a></li>
-              <li><a href="/terms" class="text-sm text-gray-500 hover:text-primary transition-colors">Terms of Use</a></li>
-              <li><a href="/contact" class="text-sm text-gray-500 hover:text-primary transition-colors">Contact</a></li>
+              <li><a href="/about/" class="text-sm text-gray-500 hover:text-primary transition-colors">About Us</a></li>
+              <li><a href="/privacy/" class="text-sm text-gray-500 hover:text-primary transition-colors">Privacy Policy</a></li>
+              <li><a href="/terms/" class="text-sm text-gray-500 hover:text-primary transition-colors">Terms of Use</a></li>
+              <li><a href="/contact/" class="text-sm text-gray-500 hover:text-primary transition-colors">Contact</a></li>
             </ul>
           </div>
         </div>

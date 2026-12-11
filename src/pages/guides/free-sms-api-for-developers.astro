@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllProviders } from '../../data/providers';
+
+const providers = getAllProviders();
+const trialProviders = providers
+  .filter(p => p.pricing.free_trial || p.pricing.free_credits > 0)
+  .sort((a, b) => b.pricing.free_credits - a.pricing.free_credits);
+
+const title = 'Best Free SMS API for Developers (2026): Free Tiers & Trial Credits';
+const description = 'Compare the best free SMS APIs for developers in 2026. Real free tier limits, trial credits, sandbox restrictions, and lowest pay-as-you-go rates after free credits expire.';
+
+const siteURL = 'https://smsapicompare.com';
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteURL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${siteURL}/guides/` },
+      { '@type': 'ListItem', position: 3, name: 'Free SMS API for Developers' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Is there a truly free SMS API for production use in 2026?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Because mobile carriers charge wholesale termination fees on every SMS, almost no provider offers unlimited free production SMS. Firebase Auth provides a limited free tier for phone OTP verification in select regions, while Twilio, Telnyx, Plivo, and Vonage offer $2–$15 in free developer trial credits to build and test.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Which SMS API gives the most free trial credits for developers?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Twilio ($15.50 trial credit), Telnyx ($10 credit), and Plivo ($5–$10 trial credit) provide the most generous developer sandboxes without requiring an upfront enterprise contract.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'What is the cheapest SMS API after the free trial ends?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'After trial credits are used, Telnyx ($0.0040/SMS), Bandwidth ($0.0040/SMS), and Plivo ($0.0050/SMS) have the lowest US outbound SMS rates — up to 49% cheaper than Twilio ($0.0079/SMS).',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} jsonLd={schemas}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav aria-label="Breadcrumb" class="mb-6">
+      <ol class="flex items-center gap-2 text-sm text-gray-500">
+        <li><a href="/" class="hover:text-primary transition-colors">Home</a></li>
+        <li class="before:content-['/'] before:mx-2 before:text-gray-300">
+          <a href="/guides/" class="hover:text-primary transition-colors">Guides</a>
+        </li>
+        <li class="before:content-['/'] before:mx-2 before:text-gray-300">
+          <span class="text-gray-900 font-medium">Free SMS API for Developers</span>
+        </li>
+      </ol>
+    </nav>
+
+    <header class="mb-10">
+      <span class="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold mb-3">
+        Developer Guide &middot; Updated 2026
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900">
+        Best Free SMS APIs for Developers (2026)
+      </h1>
+      <p class="mt-4 text-lg text-gray-600 leading-relaxed">
+        Every mobile carrier charges termination fees to deliver SMS, so &ldquo;unlimited free SMS APIs&rdquo; don&apos;t exist in production. However, several developer platforms offer generous <strong>free OTP tiers</strong> or <strong>free trial credits</strong> so you can prototype, test webhooks, and launch an MVP at $0.
+      </p>
+    </header>
+
+    <section class="mb-12">
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">Free Trial Credits &amp; Pay-As-You-Go Rates Compared</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border border-border rounded-xl overflow-hidden">
+          <thead>
+            <tr class="bg-surface">
+              <th class="text-left p-4 font-semibold text-gray-700">Provider</th>
+              <th class="text-right p-4 font-semibold text-gray-700">Free Credits</th>
+              <th class="text-right p-4 font-semibold text-gray-700">Post-Trial US SMS</th>
+              <th class="text-left p-4 font-semibold text-gray-700">Best For</th>
+              <th class="text-center p-4 font-semibold text-gray-700">Review</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            {trialProviders.map(p => (
+              <tr>
+                <td class="p-4 font-semibold text-gray-900">{p.name}</td>
+                <td class="p-4 text-right font-mono font-semibold text-accent">
+                  {p.pricing.free_credits > 0 ? `$${p.pricing.free_credits.toFixed(2)}` : 'Free Tier'}
+                </td>
+                <td class="p-4 text-right font-mono text-gray-700">
+                  {p.pricing.sms_outbound_us !== null ? `$${p.pricing.sms_outbound_us.toFixed(4)}` : 'Tiered'}
+                </td>
+                <td class="p-4 text-gray-600">{p.best_for}</td>
+                <td class="p-4 text-center">
+                  <a href={`/reviews/${p.slug}/`} class="text-primary hover:underline font-medium">Review</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-6 mb-12">
+      <h2 class="text-2xl font-bold text-gray-900">Which Free Option Should You Pick?</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-surface rounded-xl border border-border p-6">
+          <h3 class="font-bold text-gray-900 mb-2">1. For Login OTPs on a Side Project: Firebase Auth</h3>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            If you only need phone number login verification (not custom notifications), <a href="/reviews/firebase-auth/" class="text-primary hover:underline">Firebase Auth</a> handles OTP templates and delivery with zero boilerplate. Compare <a href="/compare/twilio-vs-firebase-auth/" class="text-primary hover:underline">Twilio vs Firebase Auth</a> before locking in.
+          </p>
+        </div>
+        <div class="bg-surface rounded-xl border border-border p-6">
+          <h3 class="font-bold text-gray-900 mb-2">2. For Lowest Cost After Free Credits: Telnyx or Plivo</h3>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            Both offer free developer trial credits and drop to $0.0040–$0.0050/SMS in production — roughly half of Twilio&apos;s rate. See <a href="/compare/twilio-vs-telnyx/" class="text-primary hover:underline">Twilio vs Telnyx</a> and <a href="/compare/twilio-vs-plivo/" class="text-primary hover:underline">Twilio vs Plivo</a>.
+          </p>
+        </div>
+        <div class="bg-surface rounded-xl border border-border p-6">
+          <h3 class="font-bold text-gray-900 mb-2">3. For Fastest Docs &amp; Sandbox Testing: Twilio</h3>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            Twilio&apos;s trial account includes test credentials and magic phone numbers so you can run CI/CD integration tests without spending real balance.
+          </p>
+        </div>
+        <div class="bg-surface rounded-xl border border-border p-6">
+          <h3 class="font-bold text-gray-900 mb-2">4. For AWS-Native Apps: AWS SNS</h3>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            If your backend already runs on Lambda or ECS, <a href="/reviews/aws-sns/" class="text-primary hover:underline">AWS SNS</a> requires no new vendor contract or API key management.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-gradient-to-r from-primary to-secondary rounded-2xl p-8 text-center text-white">
+      <h2 class="text-2xl font-bold mb-2">Ready to Estimate Post-Trial Costs?</h2>
+      <p class="text-white/80 mb-6 max-w-xl mx-auto">
+        Plug your expected monthly volume into our calculator or check how many segments your message will split into.
+      </p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href="/tools/pricing-calculator/" class="px-6 py-3 rounded-lg bg-white text-primary font-semibold hover:bg-gray-100 transition-colors">
+          SMS Pricing Calculator
+        </a>
+        <a href="/tools/sms-segment-calculator/" class="px-6 py-3 rounded-lg border border-white/30 text-white font-semibold hover:bg-white/10 transition-colors">
+          SMS Segment Calculator
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

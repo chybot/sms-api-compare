@@ -4,8 +4,52 @@ import { getAllProviders } from '../../data/providers';
 
 const providers = getAllProviders();
 
-const title = 'SMS API Pricing Calculator - Compare Provider Costs';
-const description = 'Estimate your monthly SMS costs across all major API providers. Enter your volume and see real-time cost comparisons for Twilio, Plivo, Vonage, and more.';
+const title = 'SMS API Pricing Calculator (2026) — Compare Twilio, Plivo & Telnyx Costs';
+const description = 'Estimate your monthly SMS API costs across 12+ providers. Compare outbound, inbound, phone number fees, and hidden US carrier surcharges in real time.';
+
+const siteURL = 'https://smsapicompare.com';
+const calculatorSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'SMS API Pricing Calculator',
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Web',
+    url: `${siteURL}/tools/pricing-calculator/`,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What hidden fees affect SMS API pricing?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Beyond the base per-SMS rate, US SMS API bills include carrier pass-through surcharges ($0.002–$0.004 per segment on AT&T, T-Mobile, and Verizon), A2P 10DLC brand and campaign registration fees ($4–$15/mo), phone number rental ($1–$2/mo), and multi-segment multipliers when messages exceed 160 GSM-7 or 70 Unicode characters.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Which SMS API is cheapest for high volume in 2026?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'For US outbound SMS, Telnyx and Bandwidth start around $0.0040/SMS and Plivo starts at $0.0050/SMS, compared to Twilio at $0.0079/SMS — saving 35% to 50% at 100,000+ messages per month.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Do Unicode characters or emojis increase SMS API cost?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Standard GSM-7 SMS messages allow 160 characters per segment, while adding even a single emoji or smart quote switches encoding to UCS-2 and drops the limit to 70 characters per segment (67 for concatenated messages), often doubling or tripling your SMS bill.',
+        },
+      },
+    ],
+  },
+];
 
 // Pre-serialize provider data for the client-side calculator
 const providerData = providers
@@ -20,7 +64,7 @@ const providerData = providers
   }));
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} jsonLd={calculatorSchemas}>
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <!-- Breadcrumb -->
     <nav aria-label="Breadcrumb" class="mb-8">
@@ -107,21 +151,57 @@ const providerData = providers
       </p>
     </div>
 
+    <!-- Hidden Costs & Pricing Guide -->
+    <section class="mt-14 mb-14 space-y-8">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900 mb-3">What&apos;s Included (and Hidden) in SMS API Pricing</h2>
+        <p class="text-gray-600 leading-relaxed">
+          Published per-message rates only tell part of the story. When budgeting for production SMS traffic, four additional cost drivers routinely add 25%–60% to your monthly invoice:
+        </p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-surface rounded-xl border border-border p-5">
+          <h3 class="font-semibold text-gray-900 mb-2">1. US Carrier Surcharges</h3>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            Major US carriers (AT&amp;T, T-Mobile, Verizon) levy pass-through fees of roughly <strong>$0.0020–$0.0040 per SMS segment</strong> on top of your provider&apos;s base rate. Most APIs pass these through at cost, while a few bundle them into higher base prices.
+          </p>
+        </div>
+        <div class="bg-surface rounded-xl border border-border p-5">
+          <h3 class="font-semibold text-gray-900 mb-2">2. A2P 10DLC &amp; Number Fees</h3>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            Sending application-to-person traffic over US local numbers requires A2P 10DLC registration (one-time brand fee plus $2–$15/month campaign fee) alongside $1–$2/month per phone number. Dedicated short codes cost $500–$1,000/month.
+          </p>
+        </div>
+        <div class="bg-surface rounded-xl border border-border p-5">
+          <h3 class="font-semibold text-gray-900 mb-2">3. Multi-Segment &amp; Unicode Multipliers</h3>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            Every SMS API bills <em>per segment</em>, not per API call. A single emoji switches encoding from GSM-7 (160 chars) to UCS-2 (70 chars), instantly doubling your bill. Check your exact segment count with our <a href="/tools/sms-segment-calculator/" class="text-primary hover:underline font-medium">SMS Segment Calculator</a>.
+          </p>
+        </div>
+        <div class="bg-surface rounded-xl border border-border p-5">
+          <h3 class="font-semibold text-gray-900 mb-2">4. Country-Specific Termination Rates</h3>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            International SMS rates are 5x–15x higher than US rates in Western Europe (Germany, Spain, UK). Compare local rates directly in our <a href="/pricing/" class="text-primary hover:underline font-medium">SMS API Pricing by Country</a> guides.
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- Helpful links -->
     <section>
       <h2 class="text-2xl font-bold text-gray-900 mb-6">Explore More</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <a href="/compare/twilio-vs-plivo" class="group block bg-white rounded-xl border border-border p-4 hover:shadow-md hover:border-primary/30 transition-all">
+        <a href="/compare/twilio-vs-plivo/" class="group block bg-white rounded-xl border border-border p-4 hover:shadow-md hover:border-primary/30 transition-all">
           <h3 class="font-medium text-gray-900 group-hover:text-primary transition-colors text-sm">Twilio vs Plivo</h3>
           <p class="text-xs text-gray-500 mt-1">The most popular comparison</p>
         </a>
-        <a href="/compare/twilio-vs-vonage" class="group block bg-white rounded-xl border border-border p-4 hover:shadow-md hover:border-primary/30 transition-all">
-          <h3 class="font-medium text-gray-900 group-hover:text-primary transition-colors text-sm">Twilio vs Vonage</h3>
-          <p class="text-xs text-gray-500 mt-1">Two enterprise heavyweights</p>
+        <a href="/tools/sms-segment-calculator/" class="group block bg-white rounded-xl border border-border p-4 hover:shadow-md hover:border-primary/30 transition-all">
+          <h3 class="font-medium text-gray-900 group-hover:text-primary transition-colors text-sm">SMS Segment Calculator</h3>
+          <p class="text-xs text-gray-500 mt-1">Check GSM-7 vs Unicode segments</p>
         </a>
-        <a href="/twilio-alternatives" class="group block bg-white rounded-xl border border-border p-4 hover:shadow-md hover:border-primary/30 transition-all">
+        <a href="/twilio-alternatives/" class="group block bg-white rounded-xl border border-border p-4 hover:shadow-md hover:border-primary/30 transition-all">
           <h3 class="font-medium text-gray-900 group-hover:text-primary transition-colors text-sm">Twilio Alternatives</h3>
-          <p class="text-xs text-gray-500 mt-1">All alternatives ranked</p>
+          <p class="text-xs text-gray-500 mt-1">Cheaper SMS APIs ranked</p>
         </a>
       </div>
     </section>
@@ -157,7 +237,7 @@ const providerData = providers
           <td class="p-4 text-right font-mono text-gray-700">$${r.numberCost.toFixed(2)}</td>
           <td class="p-4 text-right font-mono font-semibold ${i === 0 ? 'text-accent' : 'text-gray-900'}">$${r.total.toFixed(2)}</td>
           <td class="p-4 text-center">
-            <a href="/reviews/${r.slug}" class="text-primary hover:underline text-sm">Review</a>
+            <a href="/reviews/${r.slug}/" class="text-primary hover:underline text-sm">Review</a>
           </td>
         </tr>
       `).join('');

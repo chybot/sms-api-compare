@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const title = 'SMS API Developer Guides (2026) | Free Tiers, Broadcasts & OTP';
+const description = 'Practical developer guides for choosing and integrating SMS APIs: free SMS API tiers, high-throughput SMS broadcast APIs, and country-level pricing comparisons.';
+
+const guides = [
+  {
+    href: '/guides/free-sms-api-for-developers/',
+    badge: 'Free Tiers & Trials',
+    title: 'Best Free SMS APIs for Developers (2026)',
+    description: 'Compare genuinely free SMS tiers, developer trial credits, sandbox limits, and when to upgrade across Firebase Auth, Twilio, Plivo, Telnyx, Vonage & AWS SNS.',
+  },
+  {
+    href: '/guides/sms-broadcast-api/',
+    badge: 'High Throughput',
+    title: 'Best SMS Broadcast APIs (2026): Throughput, Cost & 10DLC',
+    description: 'Send bulk alerts, notifications, and marketing campaigns via API. Compare MPS throughput, batch endpoints, carrier compliance, and cost at 100k–1M messages.',
+  },
+  {
+    href: '/pricing/',
+    badge: 'Global Rates',
+    title: 'SMS API Pricing by Country (Germany, UK, Spain, US & India)',
+    description: 'Destination-specific SMS termination rates, Alphanumeric Sender ID rules, and OTP deliverability benchmarks across 5 major markets.',
+  },
+  {
+    href: '/twilio-alternatives/',
+    badge: 'Cost Reduction',
+    title: '10 Best Twilio Alternatives (2026)',
+    description: 'Cut your SMS bill by 35%–50% with direct-carrier and developer-friendly alternatives to Twilio.',
+  },
+];
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <nav aria-label="Breadcrumb" class="mb-6">
+      <ol class="flex items-center gap-2 text-sm text-gray-500">
+        <li><a href="/" class="hover:text-primary transition-colors">Home</a></li>
+        <li class="before:content-['/'] before:mx-2 before:text-gray-300">
+          <span class="text-gray-900 font-medium">Guides</span>
+        </li>
+      </ol>
+    </nav>
+
+    <div class="mb-12">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900">SMS API Developer Guides (2026)</h1>
+      <p class="mt-4 text-lg text-gray-600 max-w-3xl">
+        Independent engineering guides to help you evaluate free SMS APIs, scale high-volume broadcasts, and cut international messaging costs.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {guides.map(g => (
+        <a href={g.href} class="group block bg-white rounded-2xl border border-border p-6 hover:shadow-lg hover:border-primary/30 transition-all">
+          <span class="inline-block px-2.5 py-1 rounded-md bg-primary/10 text-primary text-xs font-semibold mb-3">{g.badge}</span>
+          <h2 class="text-xl font-bold text-gray-900 group-hover:text-primary transition-colors">{g.title}</h2>
+          <p class="text-sm text-gray-600 mt-2 leading-relaxed">{g.description}</p>
+          <p class="text-sm font-semibold text-primary mt-4">Read guide &rarr;</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
