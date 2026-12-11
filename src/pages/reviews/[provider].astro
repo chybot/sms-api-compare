@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProviderLogo from '../../components/ProviderLogo.astro';
 import { getAllProviders, getComparisonPairs } from '../../data/providers';
 import type { Provider } from '../../data/providers';
 import type { GetStaticPaths } from 'astro';
@@ -103,17 +104,33 @@ const jsonLd = [reviewSchema, breadcrumbSchema];
     </nav>
 
     <!-- Header -->
-    <div class="mb-10">
+    <div class="mb-10 bg-surface rounded-2xl border border-border p-6 sm:p-8">
       <div class="flex items-center gap-4 mb-4">
-        <div class="w-16 h-16 rounded-xl bg-primary/10 text-primary font-bold flex items-center justify-center text-2xl">
-          {p.name.charAt(0)}
-        </div>
+        <ProviderLogo slug={p.slug} name={p.name} size="lg" />
         <div>
-          <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900">{p.name} Review (2026)</h1>
-          <p class="text-gray-500 mt-1">{p.tagline}</p>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-gray-900">{p.name} Pricing &amp; Review (2026)</h1>
+          <p class="text-sm sm:text-base text-gray-600 mt-1">{p.tagline}</p>
         </div>
       </div>
-      <div class="flex flex-wrap gap-3 text-sm text-gray-500">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+        <div class="bg-white rounded-lg border border-border p-3">
+          <p class="font-mono text-[11px] uppercase text-gray-500">US Outbound</p>
+          <p class="font-mono text-base font-bold text-gray-900 mt-0.5">{formatPrice(p.pricing.sms_outbound_us)}</p>
+        </div>
+        <div class="bg-white rounded-lg border border-border p-3">
+          <p class="font-mono text-[11px] uppercase text-gray-500">Local Number</p>
+          <p class="font-mono text-base font-bold text-gray-900 mt-0.5">{p.pricing.phone_number_local !== null ? `$${p.pricing.phone_number_local.toFixed(2)}/mo` : 'N/A'}</p>
+        </div>
+        <div class="bg-white rounded-lg border border-border p-3">
+          <p class="font-mono text-[11px] uppercase text-gray-500">Free Credits</p>
+          <p class="font-mono text-base font-bold text-accent mt-0.5">{p.pricing.free_credits > 0 ? `$${p.pricing.free_credits.toFixed(2)}` : p.pricing.free_trial ? 'Free Tier' : 'None'}</p>
+        </div>
+        <div class="bg-white rounded-lg border border-border p-3">
+          <p class="font-mono text-[11px] uppercase text-gray-500">SLA Uptime</p>
+          <p class="font-mono text-base font-bold text-gray-900 mt-0.5">{p.performance.sla}</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-3 text-xs text-gray-500 mt-4">
         <span>Founded {p.founded}</span>
         <span>&middot;</span>
         <span>{p.hq}</span>

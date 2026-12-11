@@ -1,0 +1,112 @@
+---
+interface Props {
+  slug: string;
+  name: string;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { slug, name, size = 'md' } = Astro.props;
+
+const sizeClasses = {
+  sm: 'w-7 h-7 rounded-md',
+  md: 'w-9 h-9 rounded-lg',
+  lg: 'w-12 h-12 rounded-xl',
+}[size];
+
+const iconSizes = {
+  sm: 'w-4 h-4',
+  md: 'w-5 h-5',
+  lg: 'w-6 h-6',
+}[size];
+
+// Distinct, brand-aligned color accents & geometric marks for each SMS API provider
+const BRANDS: Record<string, { bg: string; fg: string; ring: string; mark: string }> = {
+  twilio: {
+    bg: 'bg-[#F22F46]/10',
+    fg: 'text-[#F22F46]',
+    ring: 'ring-[#F22F46]/25',
+    mark: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.2" cy="9.2" r="1.6" fill="currentColor"/><circle cx="14.8" cy="9.2" r="1.6" fill="currentColor"/><circle cx="9.2" cy="14.8" r="1.6" fill="currentColor"/><circle cx="14.8" cy="14.8" r="1.6" fill="currentColor"/>',
+  },
+  plivo: {
+    bg: 'bg-[#2BB673]/10',
+    fg: 'text-[#1F9D60]',
+    ring: 'ring-[#2BB673]/25',
+    mark: '<path d="M7 19V5h6.5a4.5 4.5 0 0 1 0 9H7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14.5" cy="9.5" r="1.4" fill="currentColor"/>',
+  },
+  vonage: {
+    bg: 'bg-[#111827]/10 dark:bg-white/10',
+    fg: 'text-[#111827] dark:text-white',
+    ring: 'ring-gray-500/25',
+    mark: '<path d="M5 6l5.5 12h1.5L19 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 6l2.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  },
+  telnyx: {
+    bg: 'bg-[#00C08B]/10',
+    fg: 'text-[#009E73]',
+    ring: 'ring-[#00C08B]/25',
+    mark: '<path d="M5 7h14M12 7v11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M8.5 18h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  },
+  bandwidth: {
+    bg: 'bg-[#079CEE]/10',
+    fg: 'text-[#0284C7]',
+    ring: 'ring-[#079CEE]/25',
+    mark: '<path d="M4 15c2.5-6 5.5-6 8 0s5.5 6 8 0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M4 10c2.5-4 5.5-4 8 0s5.5 4 8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>',
+  },
+  sinch: {
+    bg: 'bg-[#FFBE00]/15',
+    fg: 'text-[#B45309] dark:text-[#FBBF24]',
+    ring: 'ring-[#FFBE00]/30',
+    mark: '<path d="M16.5 8.5c0-1.9-2-3-4.5-3s-4.5 1.1-4.5 3c0 3.5 9 2 9 6 0 2-2 3.5-4.5 3.5s-4.5-1.3-4.5-3.2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
+  },
+  messagebird: {
+    bg: 'bg-[#2481D7]/10',
+    fg: 'text-[#2481D7]',
+    ring: 'ring-[#2481D7]/25',
+    mark: '<path d="M4 16c4 0 7-3 9-8 1.5 2 3.5 3 7 3-2 3.5-5 7-11 7-2 0-3.8-.6-5-2z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>',
+  },
+  infobip: {
+    bg: 'bg-[#FF5A00]/10',
+    fg: 'text-[#EA580C]',
+    ring: 'ring-[#FF5A00]/25',
+    mark: '<circle cx="12" cy="6.5" r="1.8" fill="currentColor"/><path d="M12 11v7.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M7 14.5a5 5 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>',
+  },
+  ringcentral: {
+    bg: 'bg-[#FF7A00]/10',
+    fg: 'text-[#EA580C]',
+    ring: 'ring-[#FF7A00]/25',
+    mark: '<circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>',
+  },
+  clicksend: {
+    bg: 'bg-[#00A3E0]/10',
+    fg: 'text-[#0284C7]',
+    ring: 'ring-[#00A3E0]/25',
+    mark: '<path d="M4 12l15-7-4 14-3.5-5.5L4 12z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>',
+  },
+  'aws-sns': {
+    bg: 'bg-[#FF9900]/12',
+    fg: 'text-[#D97706] dark:text-[#FBBF24]',
+    ring: 'ring-[#FF9900]/30',
+    mark: '<rect x="4.5" y="6" width="15" height="4.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="13.5" width="15" height="4.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="2"/>',
+  },
+  'firebase-auth': {
+    bg: 'bg-[#FFA000]/12',
+    fg: 'text-[#D97706] dark:text-[#FBBF24]',
+    ring: 'ring-[#FFA000]/30',
+    mark: '<path d="M6.5 18L9 5.5l4.2 5.3L16 8l2 10-6 3-5.5-3z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>',
+  },
+};
+
+const brand = BRANDS[slug] ?? {
+  bg: 'bg-primary/10',
+  fg: 'text-primary',
+  ring: 'ring-primary/20',
+  mark: '<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/>',
+};
+---
+
+<span
+  class={`inline-flex items-center justify-center shrink-0 ring-1 ${sizeClasses} ${brand.bg} ${brand.fg} ${brand.ring}`}
+  aria-label={`${name} logo`}
+  title={name}
+>
+  <svg class={iconSizes} viewBox="0 0 24 24" set:html={brand.mark} />
+</span>

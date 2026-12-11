@@ -1,189 +1,521 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getAllProviders } from '../data/providers';
+import ProviderLogo from '../components/ProviderLogo.astro';
+import { getAllProviders, slugPriority } from '../data/providers';
+import { COUNTRY_PRICING_GUIDES } from '../data/country-pricing';
 
 const providers = getAllProviders();
+const sortedByPrice = [...providers].sort((a, b) => {
+  const pa = a.pricing.sms_outbound_us ?? 999;
+  const pb = b.pricing.sms_outbound_us ?? 999;
+  return pa - pb;
+});
 
 const p0Pairs = [
   { a: 'twilio', b: 'plivo' },
+  { a: 'twilio', b: 'telnyx' },
   { a: 'twilio', b: 'vonage' },
-  { a: 'twilio', b: 'messagebird' },
-  { a: 'twilio', b: 'sinch' },
-  { a: 'twilio', b: 'clicksend' },
   { a: 'twilio', b: 'bandwidth' },
-  { a: 'twilio', b: 'ringcentral' },
-  { a: 'twilio', b: 'infobip' },
+  { a: 'twilio', b: 'sinch' },
   { a: 'twilio', b: 'aws-sns' },
-  { a: 'twilio', b: 'firebase-auth' },
 ];
 
 const popularComparisons = p0Pairs.map(pair => {
-  const provA = providers.find(p => p.slug === pair.a);
-  const provB = providers.find(p => p.slug === pair.b);
+  const provA = providers.find(p => p.slug === pair.a)!;
+  const provB = providers.find(p => p.slug === pair.b)!;
+  const rateA = provA.pricing.sms_outbound_us;
+  const rateB = provB.pricing.sms_outbound_us;
+  const savings = rateA && rateB ? Math.round((1 - Math.min(rateA, rateB) / Math.max(rateA, rateB)) * 100) : null;
+  const cheaper = rateA && rateB ? (rateA < rateB ? provA.name : provB.name) : null;
   return {
     slug: `${pair.a}-vs-${pair.b}`,
-    nameA: provA?.name ?? pair.a,
-    nameB: provB?.name ?? pair.b,
+    provA,
+    provB,
+    savings,
+    cheaper,
   };
 });
 
 const alternativeProviders = ['twilio', 'plivo', 'vonage', 'telnyx', 'bandwidth', 'sinch'];
 
-const title = 'Best SMS API Comparison 2026 | Twilio vs Plivo vs Vonage';
-const description = 'Compare 12+ SMS API providers with real pricing data. Side-by-side feature comparisons, cost calculator, and code examples for Twilio, Plivo, Vonage & more. Free tool!';
+// Minimal serialized data for the interactive workbench
+const workbenchProviders = providers.map(p => ({
+  slug: p.slug,
+  name: p.name,
+  priority: slugPriority(p.slug),
+  outbound: p.pricing.sms_outbound_us,
+  inbound: p.pricing.sms_inbound_us,
+  localNum: p.pricing.phone_number_local,
+  verify: p.pricing.verify_per_auth,
+  freeCredits: p.pricing.free_credits,
+  hipaa: p.compliance.hipaa,
+  sla: p.performance.sla,
+}));
+
+const title = 'Best SMS API Comparison (2026): Pricing from $0.004/SMS | 12 Providers';
+const description = 'Compare 12 SMS APIs side by side: Telnyx ($0.0040), Plivo ($0.0050), Vonage ($0.0073) vs Twilio ($0.0079). Live cost calculator, country rates & code examples.';
 ---
 
 <BaseLayout title={title} description={description}>
-  <!-- Hero -->
-  <section class="bg-gradient-to-b from-surface to-white py-16 sm:py-24">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 tracking-tight">
-        Compare SMS API Providers
-      </h1>
-      <p class="mt-6 text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto">
-        Find the best SMS API for your business. Independent, unbiased comparisons of pricing, features, and developer experience.
-      </p>
-      <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-        <a href="/compare/" class="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-primary text-white font-semibold hover:bg-primary-dark transition-colors">
-          Browse All 66 Comparisons
-        </a>
-        <a href="/tools/pricing-calculator/" class="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-white border border-border text-gray-700 font-semibold hover:bg-surface transition-colors">
-          Pricing Calculator
-        </a>
+  <!-- Compact Engineering Hero + Above-the-Fold Interactive Workbench -->
+  <section class="border-b border-border bg-surface">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <!-- Left: Crisp Value Prop & Quick Jumps -->
+        <div class="lg:col-span-6">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-border bg-white text-xs font-mono text-gray-600 mb-4">
+            <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+            12 PROVIDERS &middot; PUBLIC RATE CARDS VERIFIED 2026
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-gray-900 leading-[1.12]">
+            Compare SMS API Pricing &amp; Developer Specs
+          </h1>
+          <p class="mt-4 text-base text-gray-600 leading-relaxed max-w-xl">
+            Stop digging through sales-gated rate cards. Compare real per-SMS pricing, 10DLC fees, OTP Verify costs, and SDK quality across Twilio, Plivo, Telnyx, Vonage &amp; 8 more APIs.
+          </p>
+
+          <!-- Key Stat Strip -->
+          <div class="mt-6 grid grid-cols-3 gap-3 max-w-lg">
+            <div class="rounded-lg border border-border bg-white p-3">
+              <p class="text-[11px] font-mono uppercase text-gray-500">Lowest US Rate</p>
+              <p class="text-lg font-mono font-bold text-accent mt-0.5">$0.0040</p>
+              <p class="text-[11px] text-gray-500">Telnyx / Bandwidth</p>
+            </div>
+            <div class="rounded-lg border border-border bg-white p-3">
+              <p class="text-[11px] font-mono uppercase text-gray-500">Twilio Baseline</p>
+              <p class="text-lg font-mono font-bold text-gray-900 mt-0.5">$0.0079</p>
+              <p class="text-[11px] text-gray-500">Up to 49% savings</p>
+            </div>
+            <div class="rounded-lg border border-border bg-white p-3">
+              <p class="text-[11px] font-mono uppercase text-gray-500">Comparisons</p>
+              <p class="text-lg font-mono font-bold text-gray-900 mt-0.5">66 Pairs</p>
+              <p class="text-[11px] text-gray-500">+ 5 Country Guides</p>
+            </div>
+          </div>
+
+          <!-- Quick Intent Pills -->
+          <div class="mt-6 flex flex-wrap gap-2">
+            <a href="/twilio-alternatives/" class="text-xs font-medium px-3 py-1.5 rounded-md border border-border bg-white text-gray-700 hover:border-primary hover:text-primary transition-colors">
+              Cheaper Twilio Alternatives &rarr;
+            </a>
+            <a href="/pricing/germany/" class="text-xs font-medium px-3 py-1.5 rounded-md border border-border bg-white text-gray-700 hover:border-primary hover:text-primary transition-colors">
+              Germany SMS Rates &rarr;
+            </a>
+            <a href="/guides/free-sms-api-for-developers/" class="text-xs font-medium px-3 py-1.5 rounded-md border border-border bg-white text-gray-700 hover:border-primary hover:text-primary transition-colors">
+              Free Dev Tiers &rarr;
+            </a>
+            <a href="/tools/sms-segment-calculator/" class="text-xs font-medium px-3 py-1.5 rounded-md border border-border bg-white text-gray-700 hover:border-primary hover:text-primary transition-colors">
+              Segment Counter &rarr;
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Instant Cost Workbench -->
+        <div class="lg:col-span-6">
+          <div class="rounded-xl border border-border bg-white shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-border bg-surface/60 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-semibold text-gray-900">QUICK COST BENCHMARK</span>
+              </div>
+              <span class="font-mono text-[11px] text-gray-500">US Outbound SMS</span>
+            </div>
+
+            <div class="p-5 space-y-5">
+              <!-- Provider Selectors -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="wb-prov-a" class="block text-xs font-medium text-gray-500 mb-1">Provider A</label>
+                  <select id="wb-prov-a" class="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-gray-900">
+                    {providers.filter(p => p.pricing.sms_outbound_us !== null).map(p => (
+                      <option value={p.slug} selected={p.slug === 'twilio'}>
+                        {p.name} (${p.pricing.sms_outbound_us!.toFixed(4)}/SMS)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label for="wb-prov-b" class="block text-xs font-medium text-gray-500 mb-1">Provider B</label>
+                  <select id="wb-prov-b" class="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-gray-900">
+                    {providers.filter(p => p.pricing.sms_outbound_us !== null).map(p => (
+                      <option value={p.slug} selected={p.slug === 'plivo'}>
+                        {p.name} (${p.pricing.sms_outbound_us!.toFixed(4)}/SMS)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <!-- Volume Selector -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="wb-volume" class="text-xs font-medium text-gray-500">Monthly Outbound Volume</label>
+                  <span id="wb-volume-label" class="font-mono text-sm font-bold text-gray-900">100,000 SMS / mo</span>
+                </div>
+                <input
+                  id="wb-volume"
+                  type="range"
+                  min="10000"
+                  max="1000000"
+                  step="10000"
+                  value="100000"
+                  class="w-full accent-primary cursor-pointer"
+                />
+                <div class="flex justify-between text-[11px] font-mono text-gray-400 mt-1">
+                  <button type="button" class="wb-preset hover:text-primary" data-vol="10000">10k</button>
+                  <button type="button" class="wb-preset hover:text-primary" data-vol="50000">50k</button>
+                  <button type="button" class="wb-preset hover:text-primary" data-vol="100000">100k</button>
+                  <button type="button" class="wb-preset hover:text-primary" data-vol="500000">500k</button>
+                  <button type="button" class="wb-preset hover:text-primary" data-vol="1000000">1M</button>
+                </div>
+              </div>
+
+              <!-- Live Output Cards -->
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <div class="rounded-lg border border-border bg-surface p-3.5">
+                  <p id="wb-name-a" class="text-xs font-medium text-gray-500">Twilio</p>
+                  <p id="wb-cost-a" class="text-2xl font-mono font-bold text-gray-900 mt-1">$790<span class="text-xs font-normal text-gray-500">/mo</span></p>
+                </div>
+                <div class="rounded-lg border border-border bg-surface p-3.5">
+                  <p id="wb-name-b" class="text-xs font-medium text-gray-500">Plivo</p>
+                  <p id="wb-cost-b" class="text-2xl font-mono font-bold text-accent mt-1">$500<span class="text-xs font-normal text-gray-500">/mo</span></p>
+                </div>
+              </div>
+
+              <!-- Live Verdict Banner + Action -->
+              <div class="rounded-lg bg-emerald-50 border border-emerald-200/70 dark:border-emerald-800/50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p id="wb-verdict" class="text-xs sm:text-sm font-medium text-gray-800">
+                  <strong class="text-accent">Plivo saves $3,480/yr (37%)</strong> vs Twilio at 100k SMS/mo.
+                </p>
+                <a
+                  id="wb-compare-link"
+                  href="/compare/twilio-vs-plivo/"
+                  class="shrink-0 inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-gray-900 dark:bg-primary text-white dark:text-[#0b0d10] text-xs font-semibold hover:opacity-90 transition-opacity"
+                >
+                  Full Breakdown &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Popular Comparisons -->
-  <section class="py-16">
+  <!-- Filterable 12-Provider Benchmark Matrix -->
+  <section class="py-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 class="text-3xl font-bold text-gray-900 text-center mb-4">Popular Comparisons</h2>
-      <p class="text-gray-500 text-center mb-10 max-w-2xl mx-auto">
-        Head-to-head comparisons of the most popular SMS API providers, covering pricing, features, compliance, and code examples.
-      </p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight text-gray-900">2026 SMS API Pricing &amp; Feature Matrix</h2>
+          <p class="text-sm text-gray-500 mt-1">Sorted by US outbound SMS rate. Click any provider for full benchmarks and SDK reviews.</p>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex flex-wrap gap-1.5" id="matrix-filters">
+          <button type="button" data-filter="all" class="matrix-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-gray-900 dark:bg-primary text-white dark:text-[#0b0d10] transition-colors">
+            All (12)
+          </button>
+          <button type="button" data-filter="cheapest" class="matrix-filter-btn px-3 py-1.5 rounded-md text-xs font-medium border border-border bg-white text-gray-600 hover:text-gray-900 transition-colors">
+            Under $0.006/SMS
+          </button>
+          <button type="button" data-filter="otp" class="matrix-filter-btn px-3 py-1.5 rounded-md text-xs font-medium border border-border bg-white text-gray-600 hover:text-gray-900 transition-colors">
+            Built-in OTP
+          </button>
+          <button type="button" data-filter="free" class="matrix-filter-btn px-3 py-1.5 rounded-md text-xs font-medium border border-border bg-white text-gray-600 hover:text-gray-900 transition-colors">
+            Free Credits
+          </button>
+          <button type="button" data-filter="hipaa" class="matrix-filter-btn px-3 py-1.5 rounded-md text-xs font-medium border border-border bg-white text-gray-600 hover:text-gray-900 transition-colors">
+            HIPAA
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-border bg-white">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-border bg-surface text-xs font-mono uppercase text-gray-500">
+              <th class="text-left py-3 px-4 font-semibold">Provider</th>
+              <th class="text-right py-3 px-4 font-semibold">US SMS</th>
+              <th class="text-right py-3 px-4 font-semibold">100k / mo</th>
+              <th class="text-right py-3 px-4 font-semibold">Local Num</th>
+              <th class="text-center py-3 px-4 font-semibold">OTP API</th>
+              <th class="text-left py-3 px-4 font-semibold">Compliance</th>
+              <th class="text-right py-3 px-4 font-semibold">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="provider-matrix-body" class="divide-y divide-border">
+            {sortedByPrice.map((provider, idx) => {
+              const rate = provider.pricing.sms_outbound_us;
+              const vsTwilioSlug = provider.slug === 'twilio'
+                ? 'twilio-vs-plivo'
+                : `twilio-vs-${provider.slug}`;
+              return (
+                <tr
+                  class="matrix-row hover:bg-surface/60 transition-colors"
+                  data-cheapest={rate !== null && rate <= 0.006 ? '1' : '0'}
+                  data-otp={provider.features.verify_otp ? '1' : '0'}
+                  data-free={provider.pricing.free_credits > 0 || provider.pricing.free_trial ? '1' : '0'}
+                  data-hipaa={provider.compliance.hipaa ? '1' : '0'}
+                >
+                  <td class="py-3.5 px-4">
+                    <a href={`/reviews/${provider.slug}/`} class="flex items-center gap-3 group">
+                      <ProviderLogo slug={provider.slug} name={provider.name} size="sm" />
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-semibold text-gray-900 group-hover:text-primary transition-colors">{provider.name}</span>
+                          {idx === 0 && (
+                            <span class="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-accent/15 text-accent">Lowest</span>
+                          )}
+                        </div>
+                        <p class="text-xs text-gray-500 line-clamp-1 max-w-[220px]">{provider.best_for}</p>
+                      </div>
+                    </a>
+                  </td>
+                  <td class="py-3.5 px-4 text-right font-mono font-semibold text-gray-900">
+                    {rate !== null ? `$${rate.toFixed(4)}` : 'Custom'}
+                  </td>
+                  <td class="py-3.5 px-4 text-right font-mono text-gray-600">
+                    {rate !== null ? `$${Math.round(rate * 100000).toLocaleString()}` : '—'}
+                  </td>
+                  <td class="py-3.5 px-4 text-right font-mono text-gray-600">
+                    {provider.pricing.phone_number_local !== null ? `$${provider.pricing.phone_number_local.toFixed(2)}` : '—'}
+                  </td>
+                  <td class="py-3.5 px-4 text-center">
+                    {provider.features.verify_otp ? (
+                      <span class="inline-block px-2 py-0.5 rounded text-xs font-mono bg-emerald-50 text-accent">Yes</span>
+                    ) : (
+                      <span class="text-xs text-gray-400">No</span>
+                    )}
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="flex flex-wrap gap-1">
+                      {provider.compliance.soc2 && <span class="px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] font-mono text-gray-600">SOC2</span>}
+                      {provider.compliance.hipaa && <span class="px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] font-mono text-gray-600">HIPAA</span>}
+                      {provider.compliance.gdpr && <span class="px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] font-mono text-gray-600">GDPR</span>}
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                    <a href={`/reviews/${provider.slug}/`} class="text-xs font-medium text-gray-600 hover:text-primary mr-3">Review</a>
+                    {provider.slug !== 'twilio' && (
+                      <a href={`/compare/${vsTwilioSlug}/`} class="text-xs font-semibold text-primary hover:underline">vs Twilio &rarr;</a>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Head-to-Head Comparisons -->
+  <section class="py-12 bg-surface border-y border-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-end justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight text-gray-900">Popular Head-to-Head Comparisons</h2>
+          <p class="text-sm text-gray-500 mt-1">Side-by-side pricing, SDK code examples, and migration verdicts.</p>
+        </div>
+        <a href="/compare/" class="text-sm font-semibold text-primary hover:underline">
+          All 66 comparisons &rarr;
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {popularComparisons.map(comp => (
           <a
             href={`/compare/${comp.slug}/`}
-            class="group block bg-white rounded-xl border border-border p-6 hover:shadow-lg hover:border-primary/30 transition-all"
+            class="group block bg-white rounded-xl border border-border p-5 hover:border-primary/50 hover:shadow-sm transition-all"
           >
-            <div class="flex items-center gap-3 mb-3">
-              <span class="w-10 h-10 rounded-lg bg-primary/10 text-primary font-bold flex items-center justify-center text-sm">
-                {comp.nameA.charAt(0)}
-              </span>
-              <span class="text-gray-400 font-bold text-sm">VS</span>
-              <span class="w-10 h-10 rounded-lg bg-secondary/10 text-secondary font-bold flex items-center justify-center text-sm">
-                {comp.nameB.charAt(0)}
-              </span>
-            </div>
-            <h3 class="font-semibold text-gray-900 group-hover:text-primary transition-colors">
-              {comp.nameA} vs {comp.nameB}
-            </h3>
-            <p class="text-sm text-gray-500 mt-1">Pricing, features & API compared</p>
-          </a>
-        ))}
-      </div>
-      <div class="mt-8 text-center">
-        <a href="/compare/" class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
-          View all 66 head-to-head comparisons &rarr;
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- All Providers -->
-  <section class="py-16 bg-surface">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 class="text-3xl font-bold text-gray-900 text-center mb-4">All Providers</h2>
-      <p class="text-gray-500 text-center mb-10 max-w-2xl mx-auto">
-        Explore individual reviews and pricing details for each SMS API provider.
-      </p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {providers.map(provider => (
-          <a
-            href={`/reviews/${provider.slug}/`}
-            class="group block bg-white rounded-xl border border-border p-6 hover:shadow-lg hover:border-primary/30 transition-all"
-          >
-            <div class="w-12 h-12 rounded-xl bg-primary/10 text-primary font-bold flex items-center justify-center text-lg mb-4">
-              {provider.name.charAt(0)}
-            </div>
-            <h3 class="font-semibold text-gray-900 group-hover:text-primary transition-colors">{provider.name}</h3>
-            <p class="text-sm text-gray-500 mt-1 line-clamp-2">{provider.tagline}</p>
-            <div class="mt-4 flex items-center gap-4 text-xs text-gray-400">
-              {provider.pricing.sms_outbound_us !== null && (
-                <span>SMS: ${provider.pricing.sms_outbound_us.toFixed(4)}</span>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <ProviderLogo slug={comp.provA.slug} name={comp.provA.name} size="sm" />
+                <span class="font-mono text-[11px] text-gray-400">VS</span>
+                <ProviderLogo slug={comp.provB.slug} name={comp.provB.name} size="sm" />
+              </div>
+              {comp.savings !== null && comp.cheaper && (
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-accent">
+                  {comp.cheaper} -{comp.savings}%
+                </span>
               )}
-              <span>Founded {provider.founded}</span>
             </div>
+            <h3 class="font-bold text-gray-900 group-hover:text-primary transition-colors">
+              {comp.provA.name} vs {comp.provB.name}
+            </h3>
+            <p class="text-xs font-mono text-gray-500 mt-1">
+              {comp.provA.pricing.sms_outbound_us !== null ? `$${comp.provA.pricing.sms_outbound_us.toFixed(4)}` : 'Custom'} vs{' '}
+              {comp.provB.pricing.sms_outbound_us !== null ? `$${comp.provB.pricing.sms_outbound_us.toFixed(4)}` : 'Custom'} / SMS
+            </p>
           </a>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- Tools & Country Pricing -->
-  <section class="py-16">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 class="text-3xl font-bold text-gray-900 text-center mb-4">Free Developer Tools &amp; Guides</h2>
-      <p class="text-gray-500 text-center mb-10 max-w-2xl mx-auto">
-        Estimate monthly SMS bills, check GSM-7 vs Unicode segment counts, and compare local SMS API rates by country.
-      </p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <a
-          href="/tools/pricing-calculator/"
-          class="group block bg-white rounded-xl border border-border p-6 hover:shadow-lg hover:border-primary/30 transition-all"
-        >
-          <h3 class="font-semibold text-gray-900 group-hover:text-primary transition-colors">SMS Pricing Calculator</h3>
-          <p class="text-sm text-gray-500 mt-1">Estimate monthly costs across all 12 providers</p>
-        </a>
-        <a
-          href="/tools/sms-segment-calculator/"
-          class="group block bg-white rounded-xl border border-border p-6 hover:shadow-lg hover:border-primary/30 transition-all"
-        >
-          <h3 class="font-semibold text-gray-900 group-hover:text-primary transition-colors">SMS Segment Calculator</h3>
-          <p class="text-sm text-gray-500 mt-1">GSM-7 &amp; Unicode counter with live cost estimates</p>
-        </a>
-        <a
-          href="/pricing/"
-          class="group block bg-white rounded-xl border border-border p-6 hover:shadow-lg hover:border-primary/30 transition-all"
-        >
-          <h3 class="font-semibold text-gray-900 group-hover:text-primary transition-colors">SMS Pricing by Country</h3>
-          <p class="text-sm text-gray-500 mt-1">Compare rates for Germany, UK, Spain, US &amp; India</p>
-        </a>
-        <a
-          href="/guides/"
-          class="group block bg-white rounded-xl border border-border p-6 hover:shadow-lg hover:border-primary/30 transition-all"
-        >
-          <h3 class="font-semibold text-gray-900 group-hover:text-primary transition-colors">Developer Guides</h3>
-          <p class="text-sm text-gray-500 mt-1">Free SMS APIs, broadcast APIs &amp; OTP guides</p>
-        </a>
+  <!-- International Pricing & Free Developer Tools -->
+  <section class="py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Country Rates -->
+      <div class="lg:col-span-7">
+        <div class="flex items-end justify-between mb-4">
+          <h2 class="text-xl font-bold tracking-tight text-gray-900">SMS API Pricing by Country</h2>
+          <a href="/pricing/" class="text-xs font-semibold text-primary hover:underline">All countries &rarr;</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {COUNTRY_PRICING_GUIDES.map(c => {
+            const minRate = Math.min(...c.rates.map(r => r.outboundSmsUsd));
+            return (
+              <a href={`/pricing/${c.slug}/`} class="group flex items-center justify-between bg-white rounded-xl border border-border p-4 hover:border-primary/50 transition-colors">
+                <div>
+                  <span class="font-mono text-[11px] font-bold text-primary">{c.code}</span>
+                  <h3 class="font-semibold text-gray-900 group-hover:text-primary transition-colors">{c.country}</h3>
+                </div>
+                <div class="text-right">
+                  <p class="font-mono text-sm font-bold text-gray-900">from ${minRate.toFixed(4)}</p>
+                  <p class="text-[11px] text-gray-500">{c.rates.length} providers</p>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- Free Developer Tools & Guides -->
+      <div class="lg:col-span-5">
+        <div class="flex items-end justify-between mb-4">
+          <h2 class="text-xl font-bold tracking-tight text-gray-900">Tools &amp; Guides</h2>
+          <a href="/guides/" class="text-xs font-semibold text-primary hover:underline">All guides &rarr;</a>
+        </div>
+        <div class="space-y-3">
+          <a href="/tools/pricing-calculator/" class="group block bg-white rounded-xl border border-border p-4 hover:border-primary/50 transition-colors">
+            <h3 class="font-semibold text-gray-900 group-hover:text-primary text-sm">SMS API Pricing Calculator</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Model outbound, inbound &amp; phone number costs across 12 APIs</p>
+          </a>
+          <a href="/tools/sms-segment-calculator/" class="group block bg-white rounded-xl border border-border p-4 hover:border-primary/50 transition-colors">
+            <h3 class="font-semibold text-gray-900 group-hover:text-primary text-sm">SMS Segment &amp; Unicode Calculator</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Catch hidden UCS-2 characters that double your SMS bill</p>
+          </a>
+          <a href="/guides/free-sms-api-for-developers/" class="group block bg-white rounded-xl border border-border p-4 hover:border-primary/50 transition-colors">
+            <h3 class="font-semibold text-gray-900 group-hover:text-primary text-sm">Best Free SMS APIs for Developers (2026)</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Free OTP tiers, trial credits &amp; lowest post-trial rates</p>
+          </a>
+          <a href="/guides/sms-broadcast-api/" class="group block bg-white rounded-xl border border-border p-4 hover:border-primary/50 transition-colors">
+            <h3 class="font-semibold text-gray-900 group-hover:text-primary text-sm">Best SMS Broadcast APIs (100k–1M/mo)</h3>
+            <p class="text-xs text-gray-500 mt-0.5">MPS throughput, 10DLC vs Short Codes &amp; bulk pricing</p>
+          </a>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- Alternatives -->
-  <section id="alternatives" class="py-16 bg-surface">
+  <section id="alternatives" class="py-12 bg-surface border-t border-border">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 class="text-3xl font-bold text-gray-900 text-center mb-4">Provider Alternatives</h2>
-      <p class="text-gray-500 text-center mb-10 max-w-2xl mx-auto">
-        Looking for alternatives to a specific provider? Check out our curated lists.
-      </p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <h2 class="text-xl font-bold tracking-tight text-gray-900 mb-4">Provider Alternatives</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {alternativeProviders.map(slug => {
-          const prov = providers.find(p => p.slug === slug);
+          const prov = providers.find(p => p.slug === slug)!;
           return (
             <a
               href={`/${slug}-alternatives/`}
-              class="group block bg-white rounded-xl border border-border p-6 hover:shadow-lg hover:border-primary/30 transition-all"
+              class="group flex items-center gap-2.5 bg-white rounded-xl border border-border p-3.5 hover:border-primary/50 transition-colors"
             >
-              <h3 class="font-semibold text-gray-900 group-hover:text-primary transition-colors">
-                Top {prov?.name ?? slug} Alternatives
-              </h3>
-              <p class="text-sm text-gray-500 mt-1">Best alternatives to {prov?.name ?? slug} in 2026</p>
+              <ProviderLogo slug={prov.slug} name={prov.name} size="sm" />
+              <div class="min-w-0">
+                <h3 class="text-xs font-bold text-gray-900 group-hover:text-primary truncate">{prov.name}</h3>
+                <p class="text-[11px] text-gray-500">Alternatives</p>
+              </div>
             </a>
           );
         })}
       </div>
     </div>
   </section>
+
+  <script define:vars={{ workbenchProviders }}>
+    const provMap = new Map(workbenchProviders.map(p => [p.slug, p]));
+    const selA = document.getElementById('wb-prov-a');
+    const selB = document.getElementById('wb-prov-b');
+    const volSlider = document.getElementById('wb-volume');
+    const volLabel = document.getElementById('wb-volume-label');
+    const nameA = document.getElementById('wb-name-a');
+    const nameB = document.getElementById('wb-name-b');
+    const costA = document.getElementById('wb-cost-a');
+    const costB = document.getElementById('wb-cost-b');
+    const verdict = document.getElementById('wb-verdict');
+    const compareLink = document.getElementById('wb-compare-link');
+
+    function updateWorkbench() {
+      const a = provMap.get(selA.value);
+      const b = provMap.get(selB.value);
+      const vol = parseInt(volSlider.value, 10) || 100000;
+      volLabel.textContent = `${vol.toLocaleString()} SMS / mo`;
+
+      if (!a || !b) return;
+      const mA = (a.outbound || 0) * vol;
+      const mB = (b.outbound || 0) * vol;
+
+      nameA.textContent = a.name;
+      nameB.textContent = b.name;
+      costA.innerHTML = `$${Math.round(mA).toLocaleString()}<span class="text-xs font-normal text-gray-500">/mo</span>`;
+      costB.innerHTML = `$${Math.round(mB).toLocaleString()}<span class="text-xs font-normal text-gray-500">/mo</span>`;
+
+      if (a.slug === b.slug) {
+        verdict.textContent = 'Select two different providers to compare pricing.';
+        compareLink.setAttribute('href', `/reviews/${a.slug}/`);
+        compareLink.textContent = `Read ${a.name} Review →`;
+      } else {
+        const cheaper = mA <= mB ? a : b;
+        const pricier = mA <= mB ? b : a;
+        const diffYr = Math.round(Math.abs(mA - mB) * 12);
+        const pct = Math.max(mA, mB) > 0 ? Math.round((Math.abs(mA - mB) / Math.max(mA, mB)) * 100) : 0;
+
+        if (pct === 0) {
+          verdict.innerHTML = `<strong>${a.name} and ${b.name}</strong> have the same US base rate ($${(a.outbound || 0).toFixed(4)}/SMS).`;
+        } else {
+          verdict.innerHTML = `<strong class="text-accent">${cheaper.name} saves $${diffYr.toLocaleString()}/yr (${pct}%)</strong> vs ${pricier.name}.`;
+        }
+
+        const [first, second] = a.priority <= b.priority ? [a, b] : [b, a];
+        compareLink.setAttribute('href', `/compare/${first.slug}-vs-${second.slug}/`);
+        compareLink.textContent = `Full Breakdown →`;
+      }
+    }
+
+    selA?.addEventListener('change', updateWorkbench);
+    selB?.addEventListener('change', updateWorkbench);
+    volSlider?.addEventListener('input', updateWorkbench);
+    document.querySelectorAll('.wb-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        volSlider.value = btn.getAttribute('data-vol');
+        updateWorkbench();
+      });
+    });
+    updateWorkbench();
+
+    // Matrix Filters
+    const filterBtns = document.querySelectorAll('.matrix-filter-btn');
+    const rows = document.querySelectorAll('.matrix-row');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-filter');
+        filterBtns.forEach(b => {
+          b.className = 'matrix-filter-btn px-3 py-1.5 rounded-md text-xs font-medium border border-border bg-white text-gray-600 hover:text-gray-900 transition-colors';
+        });
+        btn.className = 'matrix-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-gray-900 dark:bg-primary text-white dark:text-[#0b0d10] transition-colors';
+
+        rows.forEach(row => {
+          const show =
+            mode === 'all' ||
+            (mode === 'cheapest' && row.getAttribute('data-cheapest') === '1') ||
+            (mode === 'otp' && row.getAttribute('data-otp') === '1') ||
+            (mode === 'free' && row.getAttribute('data-free') === '1') ||
+            (mode === 'hipaa' && row.getAttribute('data-hipaa') === '1');
+          row.classList.toggle('hidden', !show);
+        });
+      });
+    });
+  </script>
 </BaseLayout>

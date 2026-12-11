@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProviderLogo from '../../components/ProviderLogo.astro';
 import SEOHead from '../../components/SEOHead.astro';
 import { getAllProviders, getComparisonPairs } from '../../data/providers';
 import type { Provider } from '../../data/providers';
@@ -27,7 +28,20 @@ const { providerA, providerB } = Astro.props;
 const a = providerA;
 const b = providerB;
 
-const title = `${a.name} vs ${b.name} (2026): Pricing, Features & API Compared`;
+const priceDiff = (() => {
+  const ap = a.pricing.sms_outbound_us;
+  const bp = b.pricing.sms_outbound_us;
+  if (ap === null || bp === null) return null;
+  const cheaper = ap <= bp ? a : b;
+  const pricier = ap <= bp ? b : a;
+  const savingsPct = Math.round((1 - cheaper.pricing.sms_outbound_us! / pricier.pricing.sms_outbound_us!) * 100);
+  const savings100kMo = Math.round((pricier.pricing.sms_outbound_us! - cheaper.pricing.sms_outbound_us!) * 100000);
+  return { cheaper, pricier, savingsPct, savings100kMo };
+})();
+
+const title = priceDiff && priceDiff.savingsPct > 0
+  ? `${a.name} vs ${b.name} (2026): ${priceDiff.cheaper.name} is ${priceDiff.savingsPct}% Cheaper`
+  : `${a.name} vs ${b.name} (2026): Pricing, Features & API Compared`;
 
 // Build a data-driven, click-worthy description with actual price numbers
 const description = (() => {
@@ -166,34 +180,74 @@ const check = (val: boolean) => val ? '\u2705' : '\u274C';
       </ol>
     </nav>
 
-    <!-- Header -->
-    <div class="bg-surface rounded-2xl border border-border p-8 mb-10">
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
-        <div class="text-center">
-          <div class="w-16 h-16 rounded-xl bg-white border border-border flex items-center justify-center mx-auto mb-3 text-2xl font-bold text-primary">
-            {a.name.charAt(0)}
-          </div>
-          <h2 class="text-xl font-bold text-gray-900">{a.name}</h2>
+    <!-- Above-the-Fold 3-Second Decision Dashboard -->
+    <div class="bg-surface rounded-2xl border border-border p-6 sm:p-8 mb-10">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div class="flex items-center gap-3">
+          <ProviderLogo slug={a.slug} name={a.name} size="md" />
+          <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-white border border-border text-gray-500">VS</span>
+          <ProviderLogo slug={b.slug} name={b.name} size="md" />
+          <span class="hidden sm:inline-block font-mono text-xs text-gray-500 ml-2">2026 BENCHMARK</span>
         </div>
-        <div class="flex-shrink-0">
-          <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-secondary text-white text-lg font-extrabold shadow-lg">VS</span>
-        </div>
-        <div class="text-center">
-          <div class="w-16 h-16 rounded-xl bg-white border border-border flex items-center justify-center mx-auto mb-3 text-2xl font-bold text-primary">
-            {b.name.charAt(0)}
+        {priceDiff && priceDiff.savingsPct > 0 && (
+          <span class="font-mono text-xs font-semibold px-3 py-1 rounded-md bg-emerald-50 text-accent border border-emerald-200/70 dark:border-emerald-800/50">
+            {priceDiff.cheaper.name} is {priceDiff.savingsPct}% cheaper (Save ${priceDiff.savings100kMo.toLocaleString()}/mo at 100k SMS)
+          </span>
+        )}
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-gray-900">
+        {a.name} vs {b.name} (2026): Pricing, API &amp; Verdict
+      </h1>
+      <p class="text-sm sm:text-base text-gray-600 mt-2 max-w-3xl leading-relaxed">
+        Side-by-side developer comparison of {a.name} vs {b.name} ({b.name} vs {a.name}) — real US outbound rates, Verify OTP pricing, compliance, and SDK code.
+      </p>
+
+      <!-- 3-Second TL;DR Metric Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+        <div class="bg-white rounded-xl border border-border p-4">
+          <p class="font-mono text-[11px] uppercase text-gray-500">US Outbound SMS</p>
+          <div class="mt-2 flex items-baseline justify-between font-mono">
+            <span class="text-xs text-gray-500">{a.name}</span>
+            <span class={`text-base font-bold ${pricingWinner === a.name ? 'text-accent' : 'text-gray-900'}`}>{formatPrice(a.pricing.sms_outbound_us)}</span>
           </div>
-          <h2 class="text-xl font-bold text-gray-900">{b.name}</h2>
+          <div class="mt-1 flex items-baseline justify-between font-mono">
+            <span class="text-xs text-gray-500">{b.name}</span>
+            <span class={`text-base font-bold ${pricingWinner === b.name ? 'text-accent' : 'text-gray-900'}`}>{formatPrice(b.pricing.sms_outbound_us)}</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-border p-4">
+          <p class="font-mono text-[11px] uppercase text-gray-500">100,000 SMS / Month</p>
+          <div class="mt-2 flex items-baseline justify-between font-mono">
+            <span class="text-xs text-gray-500">{a.name}</span>
+            <span class="text-base font-bold text-gray-900">
+              {a.pricing.sms_outbound_us !== null ? `$${Math.round(a.pricing.sms_outbound_us * 100000).toLocaleString()}` : 'Custom'}
+            </span>
+          </div>
+          <div class="mt-1 flex items-baseline justify-between font-mono">
+            <span class="text-xs text-gray-500">{b.name}</span>
+            <span class="text-base font-bold text-gray-900">
+              {b.pricing.sms_outbound_us !== null ? `$${Math.round(b.pricing.sms_outbound_us * 100000).toLocaleString()}` : 'Custom'}
+            </span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-border p-4">
+          <p class="font-mono text-[11px] uppercase text-gray-500">Quick Recommendation</p>
+          <p class="text-xs text-gray-700 mt-2 leading-relaxed">
+            <strong>Choose {a.name}:</strong> {a.best_for}.
+          </p>
+          <p class="text-xs text-gray-700 mt-1 leading-relaxed">
+            <strong>Choose {b.name}:</strong> {b.best_for}.
+          </p>
         </div>
       </div>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-center mt-6 text-gray-900">
-        {a.name} vs {b.name}: Complete Comparison (2026)
-      </h1>
-      <p class="text-center text-gray-500 mt-2 max-w-2xl mx-auto">{description}</p>
     </div>
 
     <!-- Quick Verdict -->
-    <div class="bg-primary/5 border border-primary/20 rounded-xl p-6 mb-10">
-      <h2 class="text-lg font-bold text-primary mb-2">Quick Verdict</h2>
+    <div class="bg-white border border-border rounded-xl p-6 mb-10">
+      <h2 class="text-sm font-mono uppercase tracking-wider font-bold text-primary mb-2">TL;DR Verdict</h2>
       {b.verdict_vs_twilio && a.slug === 'twilio' ? (
         <p class="text-gray-700">{b.verdict_vs_twilio}</p>
       ) : a.verdict_vs_twilio && b.slug === 'twilio' ? (
